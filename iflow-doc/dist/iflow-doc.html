@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sin red: el navegador bloquea cualquier conexión saliente (connect-src 'none'). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-src about:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>iFlow Doc · Documentación de SAP Integration Suite</title>
+  <style>
+:root {
+  --blue: #0a6ed1; --blue-d: #0854a0; --ink: #1d2433; --muted: #5b6b7a; --line: #d9dfe7;
+  --bg: #f5f6f7; --card: #fff; --alta: #c0392b; --media: #e67e22; --baja: #2f6fde; --info: #5b6b7a;
+  --ok: #2e7d4f;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: "72", "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); font-size: 14px; display: flex; flex-direction: column; }
+button, .button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--blue); background: var(--blue); color: #fff; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px; }
+button:hover, .button:hover { background: var(--blue-d); }
+button.ghost, .button.ghost { background: transparent; color: var(--blue); }
+button.ghost:hover, .button.ghost:hover { background: #e8f1fb; }
+button.danger { color: var(--alta); border-color: var(--alta); }
+button.danger:hover { background: #fdeeee; }
+button:disabled { opacity: .5; cursor: default; }
+
+/* ---------- cabecera ---------- */
+.shell { display: flex; align-items: center; gap: 20px; padding: 10px 20px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.brand { display: flex; gap: 10px; align-items: center; }
+.logo { width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #0a6ed1, #8a3ffc); color: #fff; display: grid; place-items: center; font-weight: 800; }
+.title { font-weight: 700; font-size: 16px; }
+.subtitle { color: var(--muted); font-size: 12px; }
+.secure { display: flex; align-items: center; gap: 6px; color: var(--ok); background: #eaf6ef; border: 1px solid #b9dfc8; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* ---------- layout ---------- */
+.layout { flex: 1; display: flex; min-height: 0; }
+.side { width: 300px; flex: none; background: #fff; border-right: 1px solid var(--line); padding: 14px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+main { flex: 1; overflow: auto; padding: 18px 24px 60px; min-width: 0; }
+
+.drop { border: 2px dashed #9cc3ea; border-radius: 10px; padding: 18px 14px; text-align: center; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; gap: 4px; background: #f6faff; transition: .15s; font-size: 12.5px; }
+.drop strong { color: var(--blue); font-size: 14px; }
+.drop.over, .drop:hover { background: #e8f1fb; border-color: var(--blue); }
+.drop.busy { opacity: .6; pointer-events: none; }
+
+nav .group { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 4px; }
+nav .item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+nav .item:hover { background: #f2f5f9; }
+nav .item.sel { background: #e8f1fb; border-color: #b8d4f2; }
+nav .item .nm { flex: 1; min-width: 0; }
+nav .item .nm div:first-child { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav .item .nm div:last-child { color: var(--muted); font-size: 11.5px; }
+nav .item .x { border: 0; background: none; color: var(--muted); padding: 2px 6px; font-size: 16px; line-height: 1; }
+nav .item .x:hover { color: var(--alta); background: #fdeeee; }
+nav .pkgicon, nav .flowicon { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; }
+nav .pkgicon { background: #0a6ed1; color: #fff; }
+nav .flowicon { background: #f3f0ff; color: #8a3ffc; }
+.dots { display: inline-flex; gap: 3px; margin-left: 4px; }
+.dot { font-size: 10px; font-weight: 700; color: #fff; border-radius: 99px; padding: 0 5px; }
+.dot.alta { background: var(--alta); } .dot.media { background: var(--media); } .dot.baja { background: var(--baja); }
+nav .other { font-size: 12px; color: var(--muted); padding: 2px 10px; }
+
+/* ---------- main ---------- */
+.empty { max-width: 760px; margin: 30px auto; }
+.empty h1 { font-size: 24px; margin-bottom: 4px; }
+.empty .lead { color: var(--muted); margin-top: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 18px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.card h3 { margin: 0 0 6px; font-size: 14px; }
+.card p, .card li { color: var(--muted); font-size: 13px; margin: 0; }
+.card ul { padding-left: 18px; margin: 0; }
+.howto { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+.howto ol { margin: 6px 0 0; padding-left: 20px; } .howto li { margin: 4px 0; }
+
+.head { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.head h1 { margin: 0; font-size: 22px; }
+.head .meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.head .spacer { flex: 1; }
+
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 14px 0; position: sticky; top: -18px; z-index: 5; }
+.toolbar .lbl { color: var(--muted); font-size: 12px; margin-right: 2px; }
+.toolbar label.chk { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; margin-right: 6px; cursor: pointer; }
+.toolbar select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); }
+.toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); border-radius: 0; padding: 8px 14px; font-weight: 600; }
+.tabs button:hover { background: #eef3f9; color: var(--ink); }
+.tabs button.on { color: var(--blue); border-bottom-color: var(--blue); }
+.tabs .count { background: #e5e9ef; color: var(--ink); border-radius: 99px; font-size: 11px; padding: 0 6px; margin-left: 4px; }
+
+.section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+.section > h2 { margin: 0 0 4px; font-size: 16px; }
+.section > .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-weight: 600; font-size: 12.5px; }
+.field label .req { color: var(--media); margin-left: 4px; font-weight: 400; }
+.field input, .field textarea { font: inherit; border: 1px solid #c3ccd8; border-radius: 6px; padding: 7px 9px; resize: vertical; background: #fff; }
+.field input:focus, .field textarea:focus { outline: 2px solid #9cc3ea; border-color: var(--blue); }
+.field textarea { min-height: 64px; }
+.auto { background: #f6f8fb; border: 1px dashed #c3ccd8; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: #3c4858; }
+.auto .use { margin-top: 6px; font-size: 12px; padding: 3px 8px; }
+
+.steps { display: flex; flex-direction: column; gap: 8px; }
+.proc { font-weight: 700; margin: 10px 0 2px; color: #45526a; font-size: 13px; }
+.step { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.step .n { width: 28px; height: 28px; border-radius: 99px; background: #e8f1fb; color: var(--blue); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.step .sname { font-weight: 600; }
+.step .kind { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: #eef1f6; color: #45526a; margin-left: 6px; }
+.step .sum { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.step textarea { font: inherit; font-size: 13px; border: 1px solid #c3ccd8; border-radius: 6px; padding: 6px 8px; min-height: 52px; resize: vertical; width: 100%; }
+code { background: #f1f3f7; border-radius: 3px; padding: 0 4px; font-family: Consolas, Menlo, monospace; font-size: 12px; }
+
+.finding { border-left: 4px solid var(--info); background: #f7f8fa; padding: 8px 12px; margin: 8px 0; border-radius: 0 6px 6px 0; font-size: 13px; }
+.finding .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 3px; color: #fff; background: var(--info); margin-right: 6px; }
+.finding .cat { font-weight: 600; margin-right: 4px; }
+.finding .where { color: var(--muted); }
+.finding.sev-alta { border-color: var(--alta); background: #fdf0ee; } .finding.sev-alta .badge { background: var(--alta); }
+.finding.sev-media { border-color: var(--media); background: #fef6ec; } .finding.sev-media .badge { background: var(--media); }
+.finding.sev-baja { border-color: var(--baja); background: #eef4fd; } .finding.sev-baja .badge { background: var(--baja); }
+
+.preview { width: 100%; height: calc(100vh - 250px); min-height: 500px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+
+table.list { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.list th, table.list td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+table.list th { color: var(--muted); font-weight: 600; font-size: 12px; }
+table.list tr.click { cursor: pointer; } table.list tr.click:hover td { background: #f6faff; }
+
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1d2433; color: #fff; padding: 10px 16px; border-radius: 8px; transition: .25s; max-width: 80vw; z-index: 50; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.err { background: var(--alta); }
+
+@media (max-width: 900px) {
+  .layout { flex-direction: column; } .side { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .grid2 { grid-template-columns: 1fr; } .step { grid-template-columns: 34px 1fr; } .step textarea { grid-column: 2; }
+  .secure { display: none; }
+}
+
+</style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand">
+      <span class="logo">iF</span>
+      <div>
+        <div class="title">iFlow Doc</div>
+        <div class="subtitle">Documentación de iFlows y paquetes de SAP Integration Suite</div>
+      </div>
+    </div>
+    <div class="secure" title="La página no puede conectarse a Internet: la política de seguridad del navegador bloquea cualquier conexión saliente. Los ficheros se leen en memoria y no se suben a ningún servidor.">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>
+      Procesamiento 100 % local · sin conexión
+    </div>
+    <div class="actions">
+      <button id="btnSaveNotes" class="ghost" title="Descarga solo tus notas (sin el contenido de los iFlows) para versionarlas o compartirlas">Guardar notas</button>
+      <label class="ghost button" title="Carga un fichero de notas guardado antes">Cargar notas<input id="inpNotes" type="file" accept=".json" hidden></label>
+      <button id="btnClear" class="ghost danger" title="Quita los iFlows cargados y borra las notas guardadas en este navegador">Borrar todo</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <label id="drop" class="drop">
+        <input id="inpFiles" type="file" accept=".zip" multiple hidden>
+        <strong>Arrastra aquí los .zip</strong>
+        <span>iFlows o paquetes exportados de Integration Suite. Puedes soltar varios a la vez.</span>
+      </label>
+      <nav id="nav"></nav>
+    </aside>
+
+    <main id="main"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/*
+ * Lector ZIP mínimo, sin dependencias externas.
+ * Usa DecompressionStream('deflate-raw') del propio navegador, así que el
+ * contenido nunca pasa por librerías de terceros ni sale del equipo.
+ */
+(function (IFD) {
+  'use strict';
+
+  const utf8 = new TextDecoder('utf-8');
+
+  function isZip(bytes) {
+    return bytes && bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b &&
+      bytes[2] === 0x03 && bytes[3] === 0x04;
+  }
+
+  async function inflateRaw(data) {
+    const ds = new DecompressionStream('deflate-raw');
+    const stream = new Blob([data]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  /** Devuelve [{ name, bytes, text() }] con todos los ficheros del zip. */
+  async function readZip(input) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+    // Buscar el "End of central directory" desde el final.
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('No es un fichero ZIP válido');
+
+    const count = view.getUint16(eocd + 10, true);
+    let ptr = view.getUint32(eocd + 16, true);
+    const entries = [];
+
+    for (let n = 0; n < count; n++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) throw new Error('Directorio ZIP corrupto');
+      const method = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localOffset = view.getUint32(ptr + 42, true);
+      const name = utf8.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+      if (name.endsWith('/')) continue;
+
+      const lNameLen = view.getUint16(localOffset + 26, true);
+      const lExtraLen = view.getUint16(localOffset + 28, true);
+      const start = localOffset + 30 + lNameLen + lExtraLen;
+      const raw = bytes.subarray(start, start + compSize);
+
+      let data;
+      if (method === 0) data = raw.slice();
+      else if (method === 8) data = await inflateRaw(raw);
+      else throw new Error('Método de compresión no soportado en ' + name);
+
+      entries.push({
+        name,
+        bytes: data,
+        text() { return utf8.decode(data).replace(/^﻿/, ''); }
+      });
+    }
+    return entries;
+  }
+
+  IFD.zip = { readZip, isZip };
+})(window.IFD = window.IFD || {});
+
+</script>
+  <script>
+/*
+ * Parser de artefactos de SAP Integration Suite.
+ * Entrada: el zip exportado de un iFlow o de un paquete completo.
+ * Salida: un modelo JS con pasos, rutas, adaptadores, recursos y parámetros.
+ */
+(function (IFD) {
+  'use strict';
+
+  const SKIP_PROPS = new Set(['componentVersion', 'cmdVariantUri', 'ComponentNS', 'ComponentSWCVName',
+    'ComponentSWCVId', 'TransportProtocolVersion', 'MessageProtocolVersion', 'ifl:type']);
+
+  // ---------- utilidades XML ----------
+  function parseXml(text) {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    const err = doc.getElementsByTagName('parsererror')[0];
+    if (err) throw new Error('XML no válido: ' + err.textContent.slice(0, 200));
+    return doc;
+  }
+  function kids(el, local) {
+    return Array.from(el ? el.children : []).filter(c => !local || c.localName === local);
+  }
+  function kid(el, local) { return kids(el, local)[0] || null; }
+  function all(el, local) { return Array.from(el.getElementsByTagNameNS('*', local)); }
+
+  /** Lee las <ifl:property> de un elemento como objeto plano. */
+  function iflProps(el, keepAll) {
+    const out = {};
+    const ext = kid(el, 'extensionElements');
+    for (const p of kids(ext, 'property')) {
+      const k = (kid(p, 'key') || {}).textContent;
+      const vEl = kid(p, 'value');
+      const v = vEl ? vEl.textContent : '';
+      if (!k) continue;
+      if (!keepAll && (SKIP_PROPS.has(k) || v === '')) continue;
+      out[k] = v;
+    }
+    return out;
+  }
+
+  /** Tablas de Content Modifier / Write Variables: "<row><cell id='Name'>..." */
+  function parseTable(markup) {
+    if (!markup || !markup.trim()) return [];
+    try {
+      const doc = parseXml('<t>' + markup + '</t>');
+      return kids(doc.documentElement, 'row').map(r => {
+        const o = {};
+        for (const c of kids(r, 'cell')) o[c.getAttribute('id')] = c.textContent;
+        return o;
+      });
+    } catch (e) { return [{ Name: '(no se pudo leer la tabla)', Value: markup.slice(0, 200) }]; }
+  }
+
+  // ---------- ficheros .properties ----------
+  function parseProperties(text) {
+    const out = [];
+    const lines = text.replace(/\\\r?\n\s*/g, '').split(/\r?\n/);
+    for (const line of lines) {
+      const l = line.trim();
+      if (!l || l.startsWith('#') || l.startsWith('!')) continue;
+      const m = l.match(/^((?:\\.|[^=:\s\\])+)\s*[=:]?\s*(.*)$/);
+      if (!m) continue;
+      const unesc = s => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+        .replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t', r: '\r' }[c] || c));
+      out.push({ key: unesc(m[1]), value: unesc(m[2]) });
+    }
+    return out;
+  }
+
+  function parseManifest(text) {
+    const out = {};
+    const joined = text.replace(/\r?\n /g, '');
+    for (const line of joined.split(/\r?\n/)) {
+      const i = line.indexOf(':');
+      if (i > 0) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    }
+    return out;
+  }
+
+  // ---------- clasificación de pasos ----------
+  const KIND_BY_ACTIVITY = {
+    Enricher: 'contentModifier', Script: 'script', Mapping: 'mapping', ExclusiveGateway: 'router',
+    Multicast: 'multicast', Join: 'join', Gather: 'gather', ExternalCall: 'requestReply', Send: 'send',
+    ProcessCallElement: 'processCall', DBstorage: 'dataStore', Splitter: 'splitter', XmlModifier: 'xmlModifier',
+    Filter: 'filter', Encoder: 'encoder', Decoder: 'decoder', Variables: 'variables', ContentEnricher: 'contentEnricher',
+    XmlValidator: 'validator', Persist: 'persist', IdempotentProcessCall: 'idempotent', Aggregator: 'aggregator',
+    XmlToJsonConverter: 'converter', JsonToXmlConverter: 'converter', XmlToCsvConverter: 'converter',
+    CsvToXmlConverter: 'converter', EDIToXMLConverter: 'converter', XMLToEDIConverter: 'converter',
+    ErrorEventSubProcessTemplate: 'exceptionSubprocess', EndEvent: 'end', StartEvent: 'start',
+    StartTimerEvent: 'timer', ErrorEndEvent: 'errorEnd', EscalationEndEvent: 'escalationEnd',
+    TerminateEndEvent: 'end', PollEnrich: 'pollEnrich', Signer: 'security', Verifier: 'security',
+    Encryptor: 'security', Decryptor: 'security', MessageDigest: 'security', XSLTMapping: 'mapping',
+    WriteVariables: 'variables', Router: 'router', ParallelGateway: 'multicast', ScriptCollection: 'script'
+  };
+
+  const KIND_LABEL = {
+    start: 'Inicio', end: 'Fin', timer: 'Temporizador', errorEnd: 'Fin con error', escalationEnd: 'Fin con escalado',
+    contentModifier: 'Content Modifier', script: 'Script', mapping: 'Mapeo', router: 'Router',
+    multicast: 'Multicast', join: 'Join', gather: 'Gather', requestReply: 'Request-Reply', send: 'Send',
+    processCall: 'Process Call', dataStore: 'Data Store', splitter: 'Splitter', xmlModifier: 'XML Modifier',
+    filter: 'Filter', encoder: 'Encoder', decoder: 'Decoder', variables: 'Write Variables',
+    contentEnricher: 'Content Enricher', validator: 'Validador', persist: 'Persist', idempotent: 'Idempotent Process Call',
+    aggregator: 'Aggregator', converter: 'Converter', exceptionSubprocess: 'Exception Subprocess',
+    pollEnrich: 'Poll Enrich', security: 'Seguridad', other: 'Paso'
+  };
+
+  function classify(tag, props) {
+    const at = props.activityType || '';
+    if (tag === 'startEvent') {
+      if (at === 'StartTimerEvent' || props.scheduleKey) return 'timer';
+      return 'start';
+    }
+    if (tag === 'endEvent') {
+      if (at === 'ErrorEndEvent') return 'errorEnd';
+      if (at === 'EscalationEndEvent') return 'escalationEnd';
+      return 'end';
+    }
+    if (tag === 'exclusiveGateway') return 'router';
+    if (tag === 'parallelGateway') return at === 'Join' ? 'join' : 'multicast';
+    if (at === 'ProcessCallElement' && /Idempotent/i.test(props.subActivityType || '')) return 'idempotent';
+    if (KIND_BY_ACTIVITY[at]) return KIND_BY_ACTIVITY[at];
+    if (tag === 'serviceTask') return 'requestReply';
+    if (tag === 'subProcess') return 'subprocess';
+    return 'other';
+  }
+
+  // ---------- proceso (main / local / exception) ----------
+  function parseProcessLike(el, kind) {
+    const elements = {};
+    const flows = [];
+    const subProcesses = [];
+
+    for (const c of kids(el)) {
+      const tag = c.localName;
+      if (tag === 'extensionElements' || tag === 'incoming' || tag === 'outgoing') continue;
+      if (tag === 'sequenceFlow') {
+        const cond = kid(c, 'conditionExpression');
+        const fp = iflProps(c);
+        flows.push({
+          id: c.getAttribute('id'), name: (c.getAttribute('name') || '').trim(),
+          source: c.getAttribute('sourceRef'), target: c.getAttribute('targetRef'),
+          condition: cond ? cond.textContent.trim() : '', expressionType: fp.expressionType || ''
+        });
+        continue;
+      }
+      const props = iflProps(c);
+      if (tag === 'subProcess') {
+        const sp = parseProcessLike(c, props.activityType === 'ErrorEventSubProcessTemplate' ? 'exception' : 'sub');
+        sp.id = c.getAttribute('id');
+        sp.name = (c.getAttribute('name') || '').trim();
+        subProcesses.push(sp);
+        continue;
+      }
+      const step = {
+        id: c.getAttribute('id'), name: (c.getAttribute('name') || '').trim(), tag, props,
+        kind: classify(tag, props), defaultFlow: c.getAttribute('default') || ''
+      };
+      if (step.kind === 'contentModifier' || step.kind === 'variables') {
+        step.headers = parseTable(props.headerTable);
+        step.properties = parseTable(props.propertyTable || props.variable);
+      }
+      elements[step.id] = step;
+    }
+
+    // orden: recorrido en profundidad desde los inicios
+    const out = {};
+    flows.forEach(f => (out[f.source] = out[f.source] || []).push(f));
+    const starts = Object.values(elements).filter(s => ['start', 'timer'].includes(s.kind));
+    const visited = new Set();
+    const order = [];
+    const walk = id => {
+      if (visited.has(id) || !elements[id]) return;
+      visited.add(id);
+      order.push(elements[id]);
+      const outs = (out[id] || []).slice();
+      // el camino por defecto al final, para que las rutas con condición salgan antes
+      const def = elements[id].defaultFlow;
+      outs.sort((a, b) => (a.id === def) - (b.id === def));
+      outs.forEach(f => walk(f.target));
+    };
+    starts.forEach(s => walk(s.id));
+    Object.values(elements).forEach(s => { if (!visited.has(s.id)) { visited.add(s.id); order.push(s); } });
+
+    order.forEach((s, i) => {
+      s.index = i + 1;
+      s.next = (out[s.id] || []).map(f => ({ ...f, isDefault: f.id === s.defaultFlow }));
+    });
+
+    return { kind, elements, steps: order, flows, subProcesses };
+  }
+
+  // ---------- diagrama ----------
+  function parseDiagram(doc) {
+    const shapes = {};
+    const edges = [];
+    for (const s of all(doc, 'BPMNShape')) {
+      const b = kid(s, 'Bounds');
+      if (!b) continue;
+      shapes[s.getAttribute('bpmnElement')] = {
+        x: +b.getAttribute('x'), y: +b.getAttribute('y'), w: +b.getAttribute('width'), h: +b.getAttribute('height')
+      };
+    }
+    for (const e of all(doc, 'BPMNEdge')) {
+      const pts = kids(e, 'waypoint').map(w => [+w.getAttribute('x'), +w.getAttribute('y')]);
+      edges.push({ element: e.getAttribute('bpmnElement'), points: pts });
+    }
+    return { shapes, edges };
+  }
+
+  // ---------- iFlow ----------
+  function parseIflow(files) {
+    const iflwPath = Object.keys(files).find(p => p.endsWith('.iflw'));
+    const doc = parseXml(files[iflwPath]);
+    const manifest = files['META-INF/MANIFEST.MF'] ? parseManifest(files['META-INF/MANIFEST.MF']) : {};
+    const meta = files['metainfo.prop'] ? parseProperties(files['metainfo.prop']) : [];
+    const desc = (meta.find(m => m.key === 'description') || {}).value || '';
+
+    const collab = all(doc, 'collaboration')[0];
+    const participants = {};
+    for (const p of all(doc, 'participant')) {
+      participants[p.getAttribute('id')] = {
+        id: p.getAttribute('id'), name: (p.getAttribute('name') || '').trim(),
+        type: p.getAttribute('ifl:type') || iflProps(p, true)['ifl:type'] || '',
+        processRef: p.getAttribute('processRef') || ''
+      };
+    }
+
+    const processes = all(doc, 'process').map(pr => {
+      const p = parseProcessLike(pr, 'main');
+      p.id = pr.getAttribute('id');
+      p.name = (pr.getAttribute('name') || '').trim();
+      p.props = iflProps(pr);
+      return p;
+    });
+    // el proceso principal es el que tiene un inicio enlazado a un adaptador sender, o el primero
+    const allSteps = {};
+    const addSteps = proc => {
+      Object.values(proc.elements).forEach(s => { allSteps[s.id] = s; s.process = proc; });
+      proc.subProcesses.forEach(addSteps);
+    };
+    processes.forEach(addSteps);
+
+    const adapters = all(doc, 'messageFlow').map(m => {
+      const props = iflProps(m);
+      const src = m.getAttribute('sourceRef');
+      const tgt = m.getAttribute('targetRef');
+      const direction = props.direction || (participants[src] ? 'Sender' : 'Receiver');
+      const partner = participants[direction === 'Sender' ? src : tgt];
+      const step = allSteps[direction === 'Sender' ? tgt : src];
+      const a = {
+        id: m.getAttribute('id'), name: (m.getAttribute('name') || '').trim(),
+        type: props.ComponentType || props.Name || m.getAttribute('name') || '?',
+        direction, system: (partner && partner.name) || props.system || '', props,
+        stepId: step ? step.id : '', stepName: step ? step.name : ''
+      };
+      if (step) (step.adapters = step.adapters || []).push(a);
+      return a;
+    });
+
+    if (processes.length > 1) {
+      // principal: el que no es "directCall" y tiene un inicio con adaptador o temporizador
+      let mainIdx = processes.findIndex(p => p.props.processType !== 'directCall' &&
+        p.steps.some(s => (s.kind === 'start' && s.adapters && s.adapters.length) || s.kind === 'timer'));
+      if (mainIdx < 0) mainIdx = processes.findIndex(p => p.props.processType !== 'directCall');
+      processes.forEach((p, i) => { p.kind = i === (mainIdx < 0 ? 0 : mainIdx) ? 'main' : 'local'; });
+      processes.sort((a, b) => (a.kind !== 'main') - (b.kind !== 'main'));
+    } else if (processes[0]) processes[0].kind = 'main';
+
+    // parámetros externalizados
+    const params = files['src/main/resources/parameters.prop']
+      ? parseProperties(files['src/main/resources/parameters.prop']) : [];
+    const paramDefs = {};
+    if (files['src/main/resources/parameters.propdef']) {
+      try {
+        const pd = parseXml(files['src/main/resources/parameters.propdef']);
+        for (const p of all(pd, 'parameter')) {
+          const n = (kid(p, 'name') || {}).textContent;
+          if (n) paramDefs[n] = { description: ((kid(p, 'description') || {}).textContent || '').trim(), type: ((kid(p, 'type') || {}).textContent || '') };
+        }
+      } catch (e) { /* propdef opcional */ }
+    }
+    const decode = v => v.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const paramList = params.map(p => ({ ...p, value: decode(p.value), ...(paramDefs[p.key] || {}) }));
+    // parámetros declarados pero sin valor en .prop
+    Object.keys(paramDefs).forEach(k => { if (!params.some(p => p.key === k)) paramList.push({ key: k, value: '', ...paramDefs[k] }); });
+
+    const collabProps = collab ? iflProps(collab) : {};
+
+    return {
+      kind: 'iflow',
+      id: manifest['Bundle-SymbolicName'] ? manifest['Bundle-SymbolicName'].split(';')[0].trim() : iflwPath.split('/').pop().replace('.iflw', ''),
+      name: manifest['Bundle-Name'] || iflwPath.split('/').pop().replace('.iflw', ''),
+      version: manifest['Bundle-Version'] || '',
+      modified: manifest['Origin-ModifiedDate'] ? new Date(+manifest['Origin-ModifiedDate']) : null,
+      description: desc,
+      iflwPath,
+      collabProps,
+      participants: Object.values(participants),
+      processes,
+      allSteps,
+      adapters,
+      params: paramList,
+      diagram: parseDiagram(doc),
+      files
+    };
+  }
+
+  // ---------- value mappings / script collections ----------
+  function parseValueMapping(files, manifest) {
+    const path = Object.keys(files).find(p => /value_mapping\.xml$/.test(p));
+    const groups = [];
+    if (path) {
+      const doc = parseXml(files[path]);
+      for (const g of all(doc, 'group')) {
+        groups.push(all(g, 'entry').map(e => ({
+          agency: ((kid(e, 'agency') || {}).textContent || '').trim(),
+          schema: ((kid(e, 'schema') || {}).textContent || '').trim(),
+          value: ((kid(e, 'value') || {}).textContent || '').trim()
+        })));
+      }
+    }
+    return { kind: 'valueMapping', id: manifest['Bundle-SymbolicName'] || path, name: manifest['Bundle-Name'] || 'Value Mapping', version: manifest['Bundle-Version'] || '', groups, files };
+  }
+
+  function parseScriptCollection(files, manifest) {
+    return { kind: 'scriptCollection', id: (manifest['Bundle-SymbolicName'] || '').split(';')[0], name: manifest['Bundle-Name'] || 'Script Collection', version: manifest['Bundle-Version'] || '', files };
+  }
+
+  // ---------- metadatos de paquete (resources.cnt) ----------
+  function tryJson(text) {
+    const t = text.trim();
+    try { return JSON.parse(t); } catch (e) { /* puede venir en base64 */ }
+    try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s+/g, '')), c => c.charCodeAt(0)))); } catch (e) { return null; }
+  }
+
+  function readPackageMeta(entries) {
+    const meta = { name: '', description: '', version: '', vendor: '', resources: {} };
+    for (const e of entries) {
+      if (!/(resources\.cnt|contentmetadata\.md)$/i.test(e.name)) continue;
+      const json = tryJson(e.text());
+      if (!json) continue;
+      const walk = o => {
+        if (Array.isArray(o)) return o.forEach(walk);
+        if (!o || typeof o !== 'object') return;
+        const rt = o.resourceType || o.ResourceType || '';
+        if (/ContentPackage/i.test(rt) || ((o.TechnicalName || o.technicalName) && (o.ShortText || o.shortText))) {
+          meta.name = meta.name || o.displayName || o.DisplayName || o.name || o.Name || o.TechnicalName || '';
+          meta.description = meta.description || o.description || o.Description || o.ShortText || o.shortText || '';
+          meta.version = meta.version || o.version || o.Version || '';
+          meta.vendor = meta.vendor || o.vendor || o.Vendor || '';
+        } else if (o.id && rt) {
+          meta.resources[o.id] = { name: o.displayName || o.name || o.id, type: rt };
+        }
+        Object.values(o).forEach(v => typeof v === 'object' && walk(v));
+      };
+      walk(json);
+      if (!meta.name && typeof json === 'object' && !Array.isArray(json)) {
+        meta.name = json.displayName || json.name || json.technicalName || '';
+        meta.description = meta.description || json.description || json.shortText || '';
+      }
+    }
+    return meta;
+  }
+
+  // ---------- punto de entrada ----------
+  async function parseZipFile(bytes, sourceName) {
+    const entries = await IFD.zip.readZip(bytes);
+    const textFiles = {};
+    const nested = [];
+    for (const e of entries) {
+      if (IFD.zip.isZip(e.bytes)) nested.push(e);
+      else if (!/\.(jar|png|jpg|gif|class)$/i.test(e.name)) textFiles[e.name] = e.text();
+    }
+    const manifest = textFiles['META-INF/MANIFEST.MF'] ? parseManifest(textFiles['META-INF/MANIFEST.MF']) : {};
+    const bundleType = manifest['SAP-BundleType'] || '';
+
+    if (Object.keys(textFiles).some(p => p.endsWith('.iflw'))) {
+      return { artifacts: [parseIflow(textFiles)], pkg: null };
+    }
+    if (/ValueMapping/i.test(bundleType) || Object.keys(textFiles).some(p => /value_mapping\.xml$/.test(p))) {
+      return { artifacts: [parseValueMapping(textFiles, manifest)], pkg: null };
+    }
+    if (/ScriptCollection/i.test(bundleType)) {
+      return { artifacts: [parseScriptCollection(textFiles, manifest)], pkg: null };
+    }
+    if (nested.length) {
+      // export de paquete: cada artefacto viene como zip anidado
+      const pkg = readPackageMeta(entries);
+      if (!pkg.name) pkg.name = sourceName.replace(/\.zip$/i, '');
+      const artifacts = [];
+      for (const n of nested) {
+        try {
+          const r = await parseZipFile(n.bytes, n.name);
+          artifacts.push(...r.artifacts);
+        } catch (err) {
+          artifacts.push({ kind: 'error', name: n.name, error: err.message });
+        }
+      }
+      return { artifacts, pkg };
+    }
+    throw new Error('No se encontró ningún iFlow (.iflw), Value Mapping ni paquete en ' + sourceName);
+  }
+
+  IFD.parser = { parseZipFile, parseXml, parseTable, parseProperties, kids, kid, all, iflProps, KIND_LABEL };
+})(window.IFD = window.IFD || {});
+
+</script>
+  <script>
+/*
+ * Análisis automático: mapeos, scripts Groovy, XSLT, descripción de pasos y
+ * hallazgos de calidad / seguridad. Todo se hace en local, sin IA ni red.
+ */
+(function (IFD) {
+  'use strict';
+  const { parseXml, kids, kid, all, KIND_LABEL } = IFD.parser;
+
+  // ======================================================================
+  //  Seguridad: detección de secretos
+  // ======================================================================
+  const SECRET_KEY = /(pass(word|wd)?|pwd|secret|token|api[-_]?key|private[-_]?key|client[-_]?secret|clave|contrase)/i;
+  const NOT_SECRET_KEY = /(alias|credential[-_]?name|username|user[-_]?name|tokentype|usernametoken|logging)/i;
+
+  function isSecretKey(key) { return SECRET_KEY.test(key) && !NOT_SECRET_KEY.test(key); }
+  function isPlaceholder(v) { return /^\{\{[^}]+\}\}$/.test((v || '').trim()); }
+
+  // ======================================================================
+  //  Mapeos gráficos (.mmap)
+  // ======================================================================
+  function shortPath(p) {
+    if (!p) return '';
+    const parts = p.split('/').filter(Boolean).map(s => s.replace(/^[\w.-]+:/, ''));
+    return parts.length > 1 ? parts.slice(1).join('/') : parts.join('/');
+  }
+
+  function bindings(brick) {
+    const out = {};
+    const b = kid(brick, 'bindings');
+    for (const p of kids(b, 'param')) {
+      const v = kid(p, 'value');
+      if (!v) continue;
+      const props = all(v, 'property');
+      out[p.getAttribute('name')] = props.length
+        ? props.map(x => [x.getAttribute('name'), x.textContent])
+        : v.textContent;
+    }
+    return out;
+  }
+
+  function showConst(v) {
+    if (v === '') return '""';
+    if (!v.trim()) return '"' + '␣'.repeat(Math.min(v.length, 3)) + (v.length > 3 ? '×' + v.length : '') + '"';
+    return '"' + v + '"';
+  }
+
+  const FN_LABEL = {
+    concat: 'concatenar', substring: 'subcadena', toUpperCase: 'mayúsculas', toLowerCase: 'minúsculas',
+    trim: 'quitar espacios', length: 'longitud', replaceString: 'reemplazar', add: 'sumar', sub: 'restar',
+    mul: 'multiplicar', div: 'dividir', abs: 'valor absoluto', round: 'redondear', ceil: 'redondear arriba',
+    floor: 'redondear abajo', FormatNum: 'formatear número', exists: 'existe', createIf: 'crear si',
+    removeContexts: 'quitar contextos', splitByValue: 'separar por valor', collapseContexts: 'colapsar contextos',
+    useOneAsMany: 'usar uno como muchos', sort: 'ordenar', sortByKey: 'ordenar por clave', mapWithDefault: 'con valor por defecto',
+    currentDate: 'fecha actual', DateBefore: 'fecha anterior a', DateAfter: 'fecha posterior a', CompareDates: 'comparar fechas',
+    formatByExample: 'formatear según ejemplo', index: 'índice', counter: 'contador', copyValue: 'copiar valor',
+    getHeader: 'header', getProperty: 'property', and: 'Y', or: 'O', not: 'NO', stringEquals: '=', equalsA: '=',
+    equalsS: '=', greater: '>', less: '<', ifWithoutElse: 'si', if: 'si', ifS: 'si', ifSWithoutElse: 'si',
+    TransformDate: 'convertir fecha', valuemap: 'value mapping', FixValues: 'valores fijos'
+  };
+
+  function render(brick, ctx) {
+    if (!brick) return '';
+    const type = brick.getAttribute('type');
+    if (type === 'Src') {
+      const p = shortPath(brick.getAttribute('path'));
+      ctx.sources.add(p);
+      return p;
+    }
+    const fn = brick.getAttribute('fname') || '';
+    const fns = brick.getAttribute('fns') || 'dflt';
+    const args = kids(brick, 'arg').map(a => render(kid(a, 'brick'), ctx));
+    const b = bindings(brick);
+    ctx.functions.add(fn);
+
+    switch (fn) {
+      case 'const': ctx.consts++; return showConst(b.value || '');
+      case 'getProperty': return 'property(' + (args[0] || '').replace(/"/g, '') + ')';
+      case 'getHeader': return 'header(' + (args[0] || '').replace(/"/g, '') + ')';
+      case 'stringEquals': case 'equalsA': case 'equalsS': return args[0] + ' = ' + args[1];
+      case 'greater': return args[0] + ' > ' + args[1];
+      case 'less': return args[0] + ' < ' + args[1];
+      case 'not': return 'NO(' + args[0] + ')';
+      case 'and': return '(' + args.join(' Y ') + ')';
+      case 'or': return '(' + args.join(' O ') + ')';
+      case 'ifWithoutElse': case 'ifSWithoutElse': return 'si [' + args[0] + '] → ' + args[1];
+      case 'if': case 'ifS': return 'si [' + args[0] + '] → ' + args[1] + ' | si no → ' + args[2];
+      case 'concat': return 'concat(' + args.join(', ') + (b.delimeter ? ', sep "' + b.delimeter + '"' : '') + ')';
+      case 'substring': return 'substring(' + args[0] + ', ' + (b.start || 0) + ', ' + (b.count || '') + ')';
+      case 'TransformDate': return 'fecha(' + args[0] + ': ' + (b.iform || '?') + ' → ' + (b.oform || '?') + ')';
+      case 'mul': return args[0] + ' × ' + args[1];
+      case 'add': return args[0] + ' + ' + args[1];
+      case 'sub': return args[0] + ' − ' + args[1];
+      case 'div': return args[0] + ' ÷ ' + args[1];
+      case 'valuemap': {
+        const vm = (b.agency1 || '?') + '.' + (b.schema1 || '?') + ' → ' + (b.agency2 || '?') + '.' + (b.schema2 || '?');
+        ctx.valueMaps.add(vm);
+        return 'VM[' + vm + '](' + args[0] + ')' + (b.vmdefault ? ' (def. "' + b.vmdefault + '")' : '');
+      }
+      case 'FixValues': {
+        const table = Array.isArray(b.table) ? b.table : [];
+        const id = 'Tabla ' + (ctx.fixTables.length + 1);
+        ctx.fixTables.push({ id, rows: table, default: typeof b.vmdefault === 'string' ? b.vmdefault : '' });
+        return 'valores fijos[' + id + '](' + args[0] + ')';
+      }
+      default: {
+        const params = Object.entries(b).filter(([, v]) => typeof v === 'string' && v !== '')
+          .map(([k, v]) => k + '=' + v);
+        const label = fns !== 'dflt' ? 'UDF ' + fns + '.' + fn : fn;
+        if (fns !== 'dflt') ctx.udfs.add(fns + '.' + fn);
+        return label + '(' + args.concat(params).join(', ') + ')';
+      }
+    }
+  }
+
+  function classifyRule(expr, ctx) {
+    if (ctx.functions.has('valuemap')) return 'Value mapping';
+    if (ctx.functions.has('FixValues')) return 'Valores fijos';
+    if (ctx.functions.has('ifWithoutElse') || ctx.functions.has('if') || ctx.functions.has('ifS')) return 'Condicional';
+    if (ctx.functions.has('TransformDate')) return 'Fecha';
+    if (ctx.functions.has('getProperty') || ctx.functions.has('getHeader')) return 'Property/Header';
+    if (ctx.udfs.size) return 'UDF';
+    if (ctx.sources.size === 0 && ctx.functions.has('const')) return 'Constante';
+    if (ctx.sources.size === 1 && ctx.functions.size === 0) return 'Directo 1:1';
+    return 'Transformación';
+  }
+
+  function analyzeMmap(text, fileName) {
+    const doc = parseXml(text);
+    const res = { file: fileName, name: fileName.split('/').pop().replace(/\.mmap$/, ''), source: '', target: '', funcLibs: [], rules: [], fixTables: [], valueMaps: [], udfs: [], stats: {} };
+    for (const role of all(doc, 'lnkRole')) {
+      const r = role.getAttribute('role');
+      const elems = all(role, 'elem').map(e => e.textContent).filter(Boolean);
+      if (r === 'SOURCE_IFR_MESS') res.source = elems[2] ? elems[2] + ' (' + elems[0] + ')' : elems[0] || '';
+      if (r === 'TARGET_IFR_MESS') res.target = elems[2] ? elems[2] + ' (' + elems[0] + ')' : elems[0] || '';
+      if (r === 'UsedFuncLib' && elems[0] && !res.funcLibs.includes(elems[0])) res.funcLibs.push(elems[0]);
+    }
+    const trafo = all(doc, 'transformation')[0];
+    const fix = [];
+    const vms = new Set();
+    const udfs = new Set();
+    for (const dst of kids(trafo, 'brick')) {
+      if (dst.getAttribute('type') !== 'Dst') continue;
+      const ctx = { sources: new Set(), functions: new Set(), valueMaps: vms, fixTables: fix, udfs, consts: 0 };
+      const argBrick = kid(kid(dst, 'arg'), 'brick');
+      const expr = argBrick ? render(argBrick, ctx) : '';
+      ctx.functions.delete('const');
+      if (ctx.consts) ctx.functions.add('const');
+      res.rules.push({
+        target: shortPath(dst.getAttribute('path')),
+        expr: expr || '(sin asignar)',
+        sources: Array.from(ctx.sources),
+        type: argBrick ? classifyRule(expr, ctx) : 'Sin asignar'
+      });
+    }
+    res.fixTables = fix;
+    res.valueMaps = Array.from(vms);
+    res.udfs = Array.from(udfs);
+    const count = t => res.rules.filter(r => r.type === t).length;
+    res.stats = {
+      total: res.rules.length, direct: count('Directo 1:1'), constant: count('Constante'),
+      conditional: count('Condicional'), valueMapping: count('Value mapping'), date: count('Fecha'),
+      property: count('Property/Header'), other: count('Transformación') + count('UDF') + count('Valores fijos')
+    };
+    return res;
+  }
+
+  // ======================================================================
+  //  XSLT
+  // ======================================================================
+  function analyzeXslt(text, fileName) {
+    const res = { file: fileName, name: fileName.split('/').pop(), comments: [], templates: [], params: [], output: '' };
+    res.comments = Array.from(text.matchAll(/<!--([\s\S]*?)-->/g)).map(m => m[1].replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+    try {
+      const doc = parseXml(text);
+      for (const t of all(doc, 'template')) {
+        let note = '';
+        // comentario inmediatamente anterior a la plantilla
+        let prev = t.previousSibling;
+        while (prev && prev.nodeType === 3 && !prev.textContent.trim()) prev = prev.previousSibling;
+        if (prev && prev.nodeType === 8) note = prev.textContent.replace(/\s*\n\s*/g, ' ').trim();
+        const body = t.children.length === 0 ? 'elimina el nodo' : '';
+        res.templates.push({ match: t.getAttribute('match') || '', name: t.getAttribute('name') || '', note: note || body });
+      }
+      const used = new Set(res.templates.map(t => t.note));
+      res.comments = res.comments.filter(c => !used.has(c));
+      res.params = all(doc, 'param').filter(p => p.parentNode === doc.documentElement).map(p => p.getAttribute('name'));
+      const out = all(doc, 'output')[0];
+      if (out) res.output = out.getAttribute('method') || '';
+    } catch (e) { res.error = e.message; }
+    return res;
+  }
+
+  // ======================================================================
+  //  Groovy: análisis estático
+  // ======================================================================
+  function strArgs(code, re) {
+    const out = new Set();
+    for (const m of code.matchAll(re)) out.add(m[2] !== undefined ? m[2] : '(nombre dinámico)');
+    return Array.from(out);
+  }
+
+  function analyzeGroovy(code, fileName) {
+    const res = { file: fileName, name: fileName.split('/').pop(), lines: code.split('\n').length };
+    // comentarios del autor
+    const comments = [];
+    for (const m of code.matchAll(/\/\*([\s\S]*?)\*\//g)) {
+      m[1].split('\n').map(l => l.replace(/^\s*\*?\s?/, '').trim()).filter(Boolean).forEach(l => comments.push(l));
+    }
+    for (const line of code.split('\n')) {
+      const m = line.match(/(?:^|[^:'"])\/\/\s?(.*)$/);
+      if (m && m[1].trim() && !/^[-=*\/\s]+$/.test(m[1])) comments.push(m[1].trim());
+    }
+    res.comments = comments;
+
+    const nm = '\\(\\s*(?:(["\'])((?:\\\\.|(?!\\1).)*?)\\1|[^)"\']+)';
+    res.functions = Array.from(code.matchAll(/^\s*(?:def|public|private|static|String|Message|void|boolean|int|Map|List|Object)[\w<>,\s]*\s+(\w+)\s*\(([^)]*)\)\s*\{/gm))
+      .map(m => m[1]).filter(n => !['if', 'for', 'while', 'switch', 'catch'].includes(n));
+    res.readsProps = strArgs(code, new RegExp('\\.getProperty' + nm, 'g'));
+    res.readsHeaders = strArgs(code, new RegExp('\\.getHeader' + nm, 'g'));
+    res.writesProps = strArgs(code, new RegExp('\\.setProperty' + nm, 'g'));
+    res.writesHeaders = strArgs(code, new RegExp('\\.setHeader' + nm, 'g'));
+    res.readsBody = /getBody\s*\(/.test(code);
+    res.writesBody = /setBody\s*\(/.test(code);
+    res.readsAllProps = /getProperties\s*\(\s*\)/.test(code);
+    res.readsAllHeaders = /getHeaders\s*\(\s*\)/.test(code);
+    res.attachments = strArgs(code, new RegExp('addAttachmentAsString' + nm, 'g'));
+    res.customHeaders = strArgs(code, new RegExp('addCustomHeaderProperty' + nm, 'g'));
+    res.logs = /messageLogFactory|getMessageLog/.test(code);
+    res.secureStore = /SecureStoreService|getUserCredential/.test(code);
+    res.credentialAliases = strArgs(code, new RegExp('getUserCredential' + nm, 'g'));
+    // alias definido como String credentialName = "X"
+    for (const m of code.matchAll(/(?:credential\w*|alias\w*)\s*=\s*["']([^"']+)["']/gi)) {
+      if (!res.credentialAliases.includes(m[1])) res.credentialAliases.push(m[1]);
+    }
+    res.credentialAliases = res.credentialAliases.filter(a => a !== '(nombre dinámico)' || res.credentialAliases.length === 1);
+    res.valueMappingApi = /ValueMappingApi|getMappedValue/.test(code);
+    res.parsers = ['XmlSlurper', 'XmlParser', 'JsonSlurper', 'JsonOutput', 'MarkupBuilder', 'StreamingMarkupBuilder', 'JsonBuilder', 'XmlUtil', 'DocumentBuilder']
+      .filter(p => new RegExp('\\b' + p + '\\b').test(code));
+    res.throws = Array.from(code.matchAll(/throw\s+new\s+(\w+)\s*\(\s*([^;]*?)\)\s*;?\s*$/gm))
+      .map(m => m[1] + ': ' + m[2].replace(/\s+/g, ' ').trim());
+    res.handlesException = /CamelExceptionCaught/.test(code);
+    res.externalCalls = /HttpURLConnection|new\s+URL\s*\(|HttpClient|\.openConnection\(/.test(code);
+    res.dataStore = /DataStoreService|getDataStore/.test(code);
+    res.imports = Array.from(code.matchAll(/^\s*import\s+([\w.*]+)/gm)).map(m => m[1]);
+
+    // ---- riesgos ----
+    const risks = [];
+    for (const m of code.matchAll(/["']?(password|passwd|pwd|secret|token|api[_-]?key|client[_-]?secret)["']?\s*[:=]\s*["']([^"'$]{3,})["']/gi)) {
+      risks.push({ severity: 'alta', text: 'Posible credencial escrita en el código (' + m[1] + '). Debe moverse a Security Material.' });
+    }
+    if (/Authorization['"]?\s*,\s*['"](Basic|Bearer)\s+[A-Za-z0-9+/=._-]{8,}/.test(code)) {
+      risks.push({ severity: 'alta', text: 'Cabecera Authorization con token literal en el código.' });
+    }
+    if (/-----BEGIN (RSA |EC )?PRIVATE KEY-----/.test(code)) {
+      risks.push({ severity: 'alta', text: 'Clave privada incluida en el script.' });
+    }
+    const secretProps = res.writesProps.filter(isSecretKey);
+    if (secretProps.length) {
+      risks.push({ severity: 'media', text: 'Guarda credenciales en properties (' + secretProps.join(', ') + '). Cualquier paso que vuelque las properties al log (o un trace) las expondría.' });
+    }
+    if (res.logs && res.readsAllProps && res.attachments.length) {
+      risks.push({ severity: 'media', text: 'Vuelca todas las properties al Message Processing Log. Si alguna contiene credenciales o datos personales, quedarán visibles en el monitor.' });
+    }
+    res.risks = risks;
+    res.summary = summarizeGroovy(res);
+    return res;
+  }
+
+  function list(arr) { return arr.map(x => '`' + x + '`').join(', '); }
+
+  function summarizeGroovy(g) {
+    const s = [];
+    if (g.handlesException) s.push('Se ejecuta en el tratamiento de errores: recupera la excepción capturada (CamelExceptionCaught).');
+    if (g.secureStore) s.push('Lee credenciales del Secure Store' + (g.credentialAliases.length ? ' (alias ' + list(g.credentialAliases) + ')' : '') + '.');
+    if (g.readsBody) s.push('Lee el cuerpo del mensaje' + (g.parsers.length ? ' y lo procesa con ' + g.parsers.join(', ') : '') + '.');
+    if (g.readsProps.length) s.push('Lee las properties ' + list(g.readsProps) + '.');
+    if (g.readsHeaders.length) s.push('Lee los headers ' + list(g.readsHeaders) + '.');
+    if (g.writesProps.length) s.push('Crea/modifica las properties ' + list(g.writesProps) + '.');
+    if (g.writesHeaders.length) s.push('Crea/modifica los headers ' + list(g.writesHeaders) + '.');
+    if (g.writesBody) s.push('Modifica el cuerpo del mensaje.');
+    if (g.attachments.length) s.push('Añade adjuntos al log de monitorización: ' + list(g.attachments) + '.');
+    if (g.customHeaders.length) s.push('Publica Custom Header Properties para búsqueda en el monitor: ' + list(g.customHeaders) + '.');
+    if (g.valueMappingApi) s.push('Consulta Value Mappings mediante la API.');
+    if (g.dataStore) s.push('Accede a un Data Store.');
+    if (g.externalCalls) s.push('Realiza llamadas HTTP directas desde el script.');
+    if (g.throws.length) s.push('Lanza excepción en caso de error: ' + g.throws.map(t => '«' + t + '»').join('; ') + '.');
+    if (!s.length) s.push('Script sin operaciones reconocibles sobre el mensaje.');
+    return s;
+  }
+
+  // ======================================================================
+  //  Descripción de cada paso
+  // ======================================================================
+  function resolveParams(value, art) {
+    if (!value) return value;
+    return value.replace(/\{\{([^}]+)\}\}/g, (all0, k) => {
+      const p = art.params.find(x => x.key === k);
+      return p ? all0 + ' = ' + (isSecretKey(k) ? '••••••' : (p.value || '(vacío)')) : all0;
+    });
+  }
+
+  const SOURCE_TYPE = { constant: 'Constante', expression: 'Expresión', header: 'Header', property: 'Property', xpath: 'XPath', global: 'Variable global', local: 'Variable local', externalParameter: 'Parámetro' };
+
+  function describeStep(step, art) {
+    const p = step.props;
+    const d = { label: KIND_LABEL[step.kind] || p.activityType || step.tag, summary: '', details: [], tables: [] };
+    const res = art.analysis;
+    switch (step.kind) {
+      case 'start':
+        if (step.adapters && step.adapters.length) d.summary = 'Recibe el mensaje desde ' + step.adapters.map(a => a.system + ' (' + a.type + ')').join(', ') + '.';
+        else if (step.process && step.process.kind === 'exception') d.summary = 'Se activa cuando falla cualquier paso del proceso principal.';
+        else if (step.process && step.process.kind === 'local') d.summary = 'Inicio del proceso local (se invoca con un Process Call).';
+        else d.summary = 'Inicio del proceso.';
+        break;
+      case 'timer':
+        d.summary = 'Arranque planificado (temporizador).';
+        if (p.scheduleKey) d.details.push(['Planificación', p.scheduleKey]);
+        break;
+      case 'end': d.summary = 'Fin del proceso' + (step.process && step.process.kind === 'exception' ? ' de error.' : '.'); break;
+      case 'errorEnd': d.summary = 'Termina el proceso en error (el mensaje queda como Failed).'; break;
+      case 'escalationEnd': d.summary = 'Termina el proceso con estado Escalated.'; break;
+      case 'contentModifier': {
+        const parts = [];
+        if (step.headers.length) parts.push(step.headers.length + ' header(s)');
+        if (step.properties.length) parts.push(step.properties.length + ' property(s)');
+        if (p.wrapContent) parts.push('cuerpo del mensaje');
+        d.summary = parts.length ? 'Define ' + parts.join(', ') + '.' : 'Content Modifier sin cambios definidos.';
+        const mk = (rows, title) => rows.length && d.tables.push({
+          title, head: ['Acción', 'Nombre', 'Tipo', 'Valor', 'Por defecto'],
+          rows: rows.map(r => [r.Action || 'Create', r.Name || '', SOURCE_TYPE[r.Type] || r.Type || '',
+            isSecretKey(r.Name || '') && !isPlaceholder(r.Value) && !/\$\{/.test(r.Value || '') ? '••••••' : resolveParams(r.Value || '', art),
+            r.Default || ''])
+        });
+        mk(step.headers, 'Headers');
+        mk(step.properties, 'Properties');
+        if (p.wrapContent) d.body = { type: p.bodyType || 'expression', content: p.wrapContent };
+        break;
+      }
+      case 'variables':
+        d.summary = 'Escribe variables.';
+        if (step.properties.length) d.tables.push({ title: 'Variables', head: ['Nombre', 'Tipo', 'Valor', 'Global'], rows: step.properties.map(r => [r.Name, SOURCE_TYPE[r.Type] || r.Type, r.Value, r.Global || '']) });
+        break;
+      case 'script': {
+        const file = p.script || '';
+        d.details.push(['Script', file + (p.scriptFunction ? ' → ' + p.scriptFunction + '()' : '')]);
+        if (p.scriptBundleId) {
+          d.details.push(['Script Collection', p.scriptBundleId]);
+          const g = res.scripts[p.scriptBundleId + '/' + file];
+          d.summary = g ? g.summary.join(' ')
+            : 'Ejecuta `' + file + '` de la Script Collection `' + p.scriptBundleId + '` (no incluida en el export del iFlow; cárgala junto al iFlow para documentarla).';
+          if (g) d.scriptRef = p.scriptBundleId + '/' + file;
+        } else {
+          const g = res.scripts[file];
+          d.summary = g ? g.summary.join(' ') : 'Ejecuta el script `' + file + '` (no encontrado en el export).';
+          d.scriptRef = file;
+        }
+        break;
+      }
+      case 'mapping': {
+        const sub = p.subActivityType || p.mappingType || '';
+        const name = p.mappingname || '';
+        if (/XSLT/i.test(sub) || /\.xsl/.test(p.mappinguri || '')) {
+          d.label = 'Mapeo XSLT';
+          const x = Object.values(res.xslts).find(m => m.name.replace(/\.xslt?$/, '') === name);
+          d.summary = 'Transforma el mensaje con la XSLT `' + name + '`.' + (x && x.comments[0] ? ' ' + x.comments[0] : '');
+          d.mappingRef = x ? x.file : '';
+        } else if (/Operation/i.test(sub)) {
+          d.label = 'Operation Mapping';
+          d.summary = 'Ejecuta el Operation Mapping `' + name + '`.';
+        } else {
+          d.label = 'Message Mapping';
+          const m = Object.values(res.mappings).find(x => x.name === name);
+          d.summary = 'Transforma el mensaje con el Message Mapping `' + name + '`' +
+            (m ? ': ' + (m.source || '?') + ' → ' + (m.target || '?') + ' (' + m.stats.total + ' reglas)' : '') + '.';
+          d.mappingRef = m ? m.file : '';
+        }
+        if (p.mappingReference === 'dynamic' || /\$\{/.test(p.mappinguri || '')) d.details.push(['Referencia', 'Dinámica: ' + (p.mappinguri || '')]);
+        if (p.mappingoutputformat) d.details.push(['Formato de salida', p.mappingoutputformat]);
+        break;
+      }
+      case 'router': {
+        d.summary = 'Decide la ruta según ' + (step.next.length) + ' condición(es).';
+        d.tables.push({
+          title: 'Rutas', head: ['Ruta', 'Condición', 'Tipo', 'Va a'],
+          rows: step.next.map(f => [f.name || '(sin nombre)', f.isDefault ? 'Ruta por defecto (si no se cumple ninguna otra)' : (f.condition || '(sin condición)'),
+            f.isDefault ? '' : f.expressionType === 'XML' ? 'XPath' : f.expressionType === 'NonXML' ? 'Expresión' : f.expressionType,
+            (art.allSteps[f.target] || {}).name || f.target])
+        });
+        if (p.throwException === 'true') d.details.push(['Sin coincidencia', 'Lanza excepción']);
+        break;
+      }
+      case 'multicast':
+        d.summary = (p.subActivityType === 'sequential' ? 'Multicast secuencial' : 'Multicast en paralelo') + ': envía una copia del mensaje a ' + step.next.length + ' ramas (' + step.next.map(f => f.name || (art.allSteps[f.target] || {}).name).join(', ') + ').';
+        break;
+      case 'join': d.summary = 'Une las ramas del multicast.'; break;
+      case 'gather': d.summary = 'Agrupa los mensajes de las ramas/splits' + (p.aggregationAlgorithm ? ' (' + p.aggregationAlgorithm + ')' : '') + '.'; break;
+      case 'requestReply': case 'send': {
+        const a = (step.adapters || [])[0];
+        d.summary = (step.kind === 'send' ? 'Envía el mensaje (sin esperar respuesta) a ' : 'Llama de forma síncrona a ') +
+          (a ? a.system + ' mediante ' + a.type : 'un sistema receptor') + '.';
+        break;
+      }
+      case 'processCall': d.summary = 'Llama al proceso local `' + (p.processId ? (art.processes.find(x => x.id === p.processId) || {}).name || p.processId : '?') + '`.'; break;
+      case 'idempotent': d.summary = 'Control de duplicados: ejecuta el subproceso solo una vez por ID de mensaje' + (p.messageId ? ' (`' + p.messageId + '`)' : '') + '.'; break;
+      case 'dataStore': {
+        const op = { put: 'Guarda', get: 'Lee', delete: 'Borra', select: 'Selecciona' }[p.operation] || p.operation;
+        d.summary = op + ' el mensaje en el Data Store `' + (p.storageName || '?') + '`.';
+        if (p.storageName) d.details.push(['Data Store', p.storageName]);
+        if (p.visibility) d.details.push(['Visibilidad', p.visibility === 'global' ? 'Global (compartido entre iFlows)' : 'Local del iFlow']);
+        if (p.messageId) d.details.push(['Entry ID', p.messageId]);
+        if (p.expire) d.details.push(['Caducidad', p.expire + ' días']);
+        if (p.alert) d.details.push(['Alerta', p.alert + ' días']);
+        if (p.encrypt) d.details.push(['Cifrado', p.encrypt === 'true' ? 'Sí' : 'No']);
+        if (p.includeMessageHeaders) d.details.push(['Incluye headers', p.includeMessageHeaders === 'true' ? 'Sí' : 'No']);
+        if (p.override) d.details.push(['Sobrescribir', p.override === 'true' ? 'Sí' : 'No']);
+        break;
+      }
+      case 'splitter': d.summary = 'Divide el mensaje' + (p.splitExprValue ? ' por `' + p.splitExprValue + '`' : '') + (p.splitType ? ' (' + p.splitType + ')' : '') + '.'; break;
+      case 'xmlModifier': {
+        const ch = [];
+        if (p.removeXmlDeclaration === '1') ch.push('quita la declaración XML');
+        if (p.removeExternalDTDs === '1') ch.push('elimina DTDs externos');
+        if (p.xmlCharacterHandling && p.xmlCharacterHandling !== 'none') ch.push('tratamiento de caracteres: ' + p.xmlCharacterHandling);
+        d.summary = ch.length ? 'XML Modifier: ' + ch.join(', ') + '.' : 'XML Modifier sin cambios activos.';
+        break;
+      }
+      case 'filter': d.summary = 'Filtra el mensaje con la expresión `' + (p.xpathExpression || '?') + '`.'; break;
+      case 'converter': d.summary = 'Convierte el formato del mensaje (' + (p.activityType || '') + ').'; break;
+      case 'encoder': case 'decoder': d.summary = (step.kind === 'encoder' ? 'Codifica' : 'Decodifica') + ' el mensaje' + (p.encoderType ? ' (' + p.encoderType + ')' : '') + '.'; break;
+      case 'contentEnricher': d.summary = 'Enriquece el mensaje con la respuesta de otro sistema.'; break;
+      case 'validator': d.summary = 'Valida el mensaje contra un esquema.'; break;
+      case 'persist': d.summary = 'Guarda una copia del mensaje en el monitor (Persist).'; break;
+      case 'security': d.summary = 'Paso de seguridad (' + (p.activityType || '') + ').'; break;
+      default: d.summary = (p.activityType || step.tag) + '.';
+    }
+    // propiedades no tratadas: se muestran como detalle técnico
+    const shown = new Set(['activityType', 'subActivityType', 'headerTable', 'propertyTable', 'wrapContent', 'bodyType', 'script',
+      'scriptBundleId', 'scriptFunction', 'mappinguri', 'mappingname', 'mappingpath', 'mappingType', 'mappingReference', 'mappingSource',
+      'mappingoutputformat', 'storageName', 'visibility', 'messageId', 'expire', 'alert', 'encrypt', 'includeMessageHeaders', 'override', 'operation',
+      'throwException', 'removeXmlDeclaration', 'removeExternalDTDs', 'xmlCharacterHandling', 'variable']);
+    d.extra = Object.entries(p).filter(([k]) => !shown.has(k)).map(([k, v]) => [k, resolveParams(v, art)]);
+    return d;
+  }
+
+  // ======================================================================
+  //  Hallazgos de calidad y seguridad
+  // ======================================================================
+  function findings(art) {
+    const f = [];
+    const add = (severity, category, text, where) => f.push({ severity, category, text, where: where || '' });
+    const res = art.analysis;
+
+    // parámetros con secretos en claro
+    for (const p of art.params) {
+      if (isSecretKey(p.key) && p.value && !isPlaceholder(p.value)) {
+        add('alta', 'Seguridad', 'El parámetro externalizado `' + p.key + '` contiene una credencial en texto plano. Cualquiera con acceso de lectura al iFlow o a su export la ve. Usar un User Credential en Security Material y referenciar el alias.', 'parameters.prop');
+      }
+    }
+    // scripts
+    for (const g of Object.values(res.scripts)) g.risks.forEach(r => add(r.severity, 'Seguridad', r.text, g.name));
+
+    // endpoints sin TLS
+    for (const a of art.adapters) {
+      for (const k of ['address', 'httpAddressWithoutQuery', 'url', 'Address']) {
+        const v = resolveParams(a.props[k] || '', art);
+        const m = v.match(/http:\/\/[^\s]+/);
+        if (!m) continue;
+        if (a.props.proxyType === 'sapcc' || a.props.proxyType === 'onPremise') {
+          add('info', 'Seguridad', 'El adaptador ' + a.type + ' hacia ' + a.system + ' usa HTTP sin TLS, a través de Cloud Connector (tráfico interno).', a.stepName || a.name);
+        } else {
+          add('media', 'Seguridad', 'El adaptador ' + a.type + ' hacia ' + a.system + ' usa HTTP sin TLS y sin Cloud Connector (proxy "' + (a.props.proxyType || 'default') + '"). Comprobar si el tráfico sale por Internet sin cifrar.', a.stepName || a.name);
+        }
+      }
+    }
+    // Data stores sin cifrar
+    Object.values(art.allSteps).filter(s => s.kind === 'dataStore' && s.props.encrypt === 'false')
+      .forEach(s => add('media', 'Seguridad', 'El Data Store `' + s.props.storageName + '` guarda los mensajes sin cifrar.', s.name));
+
+    // sender sin autenticación
+    art.adapters.filter(a => a.direction === 'Sender' && /none/i.test(a.props.senderAuthType || ''))
+      .forEach(a => add('alta', 'Seguridad', 'El adaptador sender ' + a.type + ' no exige autenticación.', a.name));
+
+    // tratamiento de errores
+    const main = art.processes.find(p => p.kind === 'main');
+    if (main && !main.subProcesses.some(s => s.kind === 'exception')) {
+      add('media', 'Robustez', 'El proceso principal no tiene Exception Subprocess: los errores no se registran ni se notifican de forma controlada.', main.name);
+    }
+
+    // recursos referenciados que faltan
+    const fileNames = Object.keys(art.files).map(p => p.split('/').pop());
+    for (const s of Object.values(art.allSteps)) {
+      if (s.kind === 'script' && s.props.script) {
+        if (s.props.scriptBundleId && res.scripts[s.props.scriptBundleId + '/' + s.props.script]) continue;
+        if (s.props.scriptBundleId) add('info', 'Dependencias', 'Usa `' + s.props.script + '` de la Script Collection `' + s.props.scriptBundleId + '`, que debe estar desplegada. Carga el export de la colección (o del paquete) para documentar su código.', s.name);
+        else if (!fileNames.includes(s.props.script)) add('alta', 'Dependencias', 'El script `' + s.props.script + '` no está en el export del iFlow.', s.name);
+      }
+    }
+    const missingLibs = {};
+    for (const m of Object.values(res.mappings)) {
+      m.funcLibs.filter(l => !fileNames.includes(l)).forEach(l => (missingLibs[l] = missingLibs[l] || []).push(m.name));
+    }
+    Object.entries(missingLibs).forEach(([l, ms]) => add('media', 'Dependencias', 'La librería de funciones `' + l + '` no está en el export, y la declara' +
+      (ms.length > 1 ? 'n los mapeos ' : ' el mapeo ') + ms.map(x => '`' + x + '`').join(', ') + '. Si alguna regla la usa, el mapeo fallará al desplegar.', ms.join(', ')));
+
+    // recursos no usados
+    const iflw = art.files[art.iflwPath] || '';
+    const otherTexts = Object.entries(art.files).filter(([p]) => /\.(mmap|xsl|xslt|groovy|gsh)$/.test(p));
+    for (const path of Object.keys(art.files)) {
+      if (!/src\/main\/resources\/(mapping|script|xsd|wsdl|json|edmx)\//.test(path)) continue;
+      const base = path.split('/').pop();
+      const stem = base.replace(/\.[^.]+$/, '');
+      const used = iflw.includes(base) || iflw.includes('/' + stem + '<') || iflw.includes(stem + '</value>') ||
+        otherTexts.some(([p, t]) => p !== path && t.includes(base));
+      if (!used) add('baja', 'Limpieza', 'El recurso `' + base + '` no se usa en ningún paso del iFlow. Valorar eliminarlo para no confundir.', path.replace('src/main/resources/', ''));
+    }
+
+    // nombres
+    const DEFAULT_NAME = /^(content modifier|groovy script|script|message mapping|xslt mapping|mapping|router|xml modifier|request reply|filter|general splitter|iterating splitter|gather|join|parallel multicast|sequential multicast|process call|write variables|data store operations?)\s*\d*$/i;
+    for (const s of Object.values(art.allSteps)) {
+      if (DEFAULT_NAME.test(s.name)) add('baja', 'Nomenclatura', 'El paso `' + s.name + '` mantiene el nombre por defecto. Un nombre descriptivo facilita el soporte.', s.name);
+      if (/\b(prueba|pruebas|test|tmp|borrar)\b/i.test(s.name)) add('baja', 'Nomenclatura', 'El paso `' + s.name + '` parece de pruebas. Confirmar si debe seguir en el flujo productivo.', s.name);
+    }
+    // parámetros vacíos
+    const empty = art.params.filter(p => !p.value).map(p => p.key);
+    if (empty.length) add('info', 'Configuración', 'Parámetros externalizados sin valor: ' + empty.map(k => '`' + k + '`').join(', ') + '.', 'parameters.prop');
+
+    // agrupar hallazgos con el mismo texto (p. ej. el mismo riesgo en varios scripts)
+    const merged = [];
+    for (const x of f) {
+      const same = merged.find(y => y.severity === x.severity && y.text === x.text);
+      if (same) { if (x.where && !same.where.split(', ').includes(x.where)) same.where += (same.where ? ', ' : '') + x.where; }
+      else merged.push({ ...x });
+    }
+    const order = { alta: 0, media: 1, baja: 2, info: 3 };
+    return merged.sort((a, b) => order[a.severity] - order[b.severity]);
+  }
+
+  // ======================================================================
+  //  Análisis completo de un iFlow
+  // ======================================================================
+  /**
+   * @param art iFlow parseado
+   * @param collections Script Collections cargadas ({ id, files }) para resolver scripts externos
+   */
+  function analyzeIflow(art, collections) {
+    const res = { mappings: {}, xslts: {}, scripts: {}, errors: [] };
+    art.analysis = res;
+    for (const [path, text] of Object.entries(art.files)) {
+      try {
+        if (/\.mmap$/.test(path)) res.mappings[path] = analyzeMmap(text, path);
+        else if (/\.xslt?$/.test(path)) res.xslts[path] = analyzeXslt(text, path);
+        else if (/\.(groovy|gsh)$/.test(path)) res.scripts[path.split('/').pop()] = analyzeGroovy(text, path);
+      } catch (e) { res.errors.push(path + ': ' + e.message); }
+    }
+    // scripts de Script Collections cargadas en la misma sesión
+    for (const s of Object.values(art.allSteps)) {
+      const bundle = s.props.scriptBundleId;
+      if (!bundle || !s.props.script) continue;
+      const col = (collections || []).find(c => c.id === bundle || c.name === bundle);
+      if (!col) continue;
+      const path = Object.keys(col.files).find(p => p.split('/').pop() === s.props.script);
+      if (!path) continue;
+      const key = bundle + '/' + s.props.script;
+      if (!res.scripts[key]) {
+        res.scripts[key] = analyzeGroovy(col.files[path], path);
+        res.scripts[key].collection = bundle;
+        res.scripts[key].code = col.files[path];
+      }
+    }
+    Object.values(art.allSteps).forEach(s => { s.desc = describeStep(s, art); });
+
+    // resumen para el paquete
+    const senders = art.adapters.filter(a => a.direction === 'Sender');
+    const receivers = art.adapters.filter(a => a.direction === 'Receiver');
+    res.senders = senders;
+    res.receivers = receivers;
+    res.credentialAliases = Array.from(new Set([
+      ...art.adapters.map(a => a.props.credentialName).filter(Boolean).map(v => resolveParams(v, art).replace(/^\{\{[^}]+\}\} = /, '')),
+      ...Object.values(res.scripts).flatMap(g => g.credentialAliases)
+    ].filter(v => v && !/^\{\{/.test(v))));
+    res.scriptCollections = Array.from(new Set(Object.values(art.allSteps).map(s => s.props.scriptBundleId).filter(Boolean)));
+    res.dataStores = Array.from(new Set(Object.values(art.allSteps).filter(s => s.kind === 'dataStore').map(s => s.props.storageName)));
+    res.valueMaps = Array.from(new Set(Object.values(res.mappings).flatMap(m => m.valueMaps)));
+    res.userRoles = Array.from(new Set(senders.map(a => a.props.userRole).filter(Boolean)));
+    res.findings = findings(art);
+    return art;
+  }
+
+  IFD.analysis = { analyzeIflow, analyzeGroovy, analyzeMmap, analyzeXslt, isSecretKey, isPlaceholder, resolveParams };
+})(window.IFD = window.IFD || {});
+
+</script>
+  <script>
+/*
+ * Diagramas SVG:
+ *  - flowDiagram: reproduce el iFlow con las coordenadas guardadas en el .iflw
+ *  - landscapeDiagram: mapa de sistemas de un paquete (emisores → iFlows → receptores)
+ */
+(function (IFD) {
+  'use strict';
+
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const COLORS = {
+    contentModifier: '#2f6fde', script: '#8a3ffc', mapping: '#0f7b6c', router: '#d2691e', multicast: '#d2691e',
+    join: '#d2691e', gather: '#d2691e', requestReply: '#c0392b', send: '#c0392b', processCall: '#5b6b7a',
+    idempotent: '#5b6b7a', dataStore: '#a0522d', splitter: '#b8860b', xmlModifier: '#2f6fde', filter: '#2f6fde',
+    converter: '#2f6fde', default: '#5b6b7a'
+  };
+
+  function wrap(text, maxChars, maxLines) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      if ((cur + ' ' + w).trim().length > maxChars && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim();
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].slice(0, maxChars - 1) + '…'; }
+    return lines;
+  }
+
+  function textBlock(lines, cx, cy, size, color, weight) {
+    const lh = size + 2;
+    const y0 = cy - ((lines.length - 1) * lh) / 2;
+    return lines.map((l, i) => `<text x="${cx}" y="${y0 + i * lh}" font-size="${size}" fill="${color || '#1d2433'}" text-anchor="middle" dominant-baseline="middle"${weight ? ` font-weight="${weight}"` : ''}>${esc(l)}</text>`).join('');
+  }
+
+  function flowDiagram(art) {
+    const { shapes, edges } = art.diagram;
+    if (!Object.keys(shapes).length) return '';
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const grow = (x, y) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); };
+    Object.values(shapes).forEach(s => { grow(s.x, s.y); grow(s.x + s.w, s.y + s.h); });
+    edges.forEach(e => e.points.forEach(p => grow(p[0], p[1])));
+    const pad = 24;
+    const vb = [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2];
+
+    const participants = Object.fromEntries(art.participants.map(p => [p.id, p]));
+    const subIds = {};
+    art.processes.forEach(p => p.subProcesses.forEach(s => (subIds[s.id] = s)));
+    const flowsById = {};
+    const collectFlows = p => { p.flows.forEach(f => (flowsById[f.id] = f)); p.subProcesses.forEach(collectFlows); };
+    art.processes.forEach(collectFlows);
+    const adaptersById = Object.fromEntries(art.adapters.map(a => [a.id, a]));
+
+    const back = [];
+    const front = [];
+    // contenedores primero
+    for (const [id, s] of Object.entries(shapes)) {
+      const p = participants[id];
+      if (p && p.type === 'IntegrationProcess') {
+        const proc = art.processes.find(x => x.id === p.processRef);
+        back.push(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="6" fill="#f7f9fc" stroke="#9aa7b8"/>` +
+          `<text x="${s.x + 10}" y="${s.y + 16}" font-size="12" font-weight="600" fill="#45526a">${esc((proc && proc.name) || p.name)}</text>`);
+      } else if (subIds[id]) {
+        back.push(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="8" fill="#fff6f4" stroke="#d07a6a" stroke-dasharray="5 3"/>` +
+          `<text x="${s.x + 10}" y="${s.y + 16}" font-size="11" font-weight="600" fill="#a24b3b">${esc(subIds[id].name)}</text>`);
+      } else if (p) {
+        front.push(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="4" fill="#eef1f6" stroke="#5b6b7a"/>` +
+          textBlock(wrap(p.name, 14, 3), s.x + s.w / 2, s.y + s.h / 2, 12, '#1d2433', 600) +
+          `<text x="${s.x + s.w / 2}" y="${s.y + s.h - 8}" font-size="9" fill="#5b6b7a" text-anchor="middle">${p.type === 'EndpointSender' ? 'Emisor' : 'Receptor'}</text>`);
+      }
+    }
+    // aristas
+    const edgeSvg = edges.map(e => {
+      if (e.points.length < 2) return '';
+      const pts = e.points.map(p => p.join(',')).join(' ');
+      const mf = adaptersById[e.element];
+      const sf = flowsById[e.element];
+      let label = '';
+      const mid = e.points[Math.floor((e.points.length - 1) / 2)];
+      const mid2 = e.points[Math.floor((e.points.length - 1) / 2) + 1] || mid;
+      const lx = (mid[0] + mid2[0]) / 2, ly = (mid[1] + mid2[1]) / 2;
+      if (mf) label = `<rect x="${lx - 28}" y="${ly - 9}" width="56" height="16" rx="8" fill="#fff" stroke="#c0392b"/><text x="${lx}" y="${ly}" font-size="9" fill="#c0392b" text-anchor="middle" dominant-baseline="middle" font-weight="600">${esc(mf.type)}</text>`;
+      else if (sf && sf.name) label = `<text x="${lx + 4}" y="${ly - 5}" font-size="9" fill="#7a4b12">${esc(sf.name)}</text>`;
+      return `<polyline points="${pts}" fill="none" stroke="${mf ? '#c0392b' : '#6b778c'}" stroke-width="1.3"${mf ? ' stroke-dasharray="5 3"' : ''} marker-end="url(#arr)"/>` + label;
+    }).join('');
+
+    // pasos
+    for (const [id, s] of Object.entries(shapes)) {
+      const st = art.allSteps[id];
+      if (!st) continue;
+      const cx = s.x + s.w / 2, cy = s.y + s.h / 2;
+      if (['start', 'end', 'timer', 'errorEnd', 'escalationEnd'].includes(st.kind)) {
+        const r = Math.min(s.w, s.h) / 2;
+        const stroke = st.kind === 'start' || st.kind === 'timer' ? '#2e8b57' : '#c0392b';
+        front.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${stroke}" stroke-width="${st.kind === 'start' || st.kind === 'timer' ? 1.5 : 3}"/>` +
+          `<text x="${cx}" y="${s.y + s.h + 11}" font-size="10" fill="#45526a" text-anchor="middle">${esc(st.name)}</text>`);
+      } else if (['router', 'multicast', 'join', 'gather'].includes(st.tag === 'exclusiveGateway' || st.tag === 'parallelGateway' ? st.kind : '')) {
+        const color = COLORS[st.kind];
+        front.push(`<polygon points="${cx},${s.y} ${s.x + s.w},${cy} ${cx},${s.y + s.h} ${s.x},${cy}" fill="#fff8ef" stroke="${color}" stroke-width="1.5"/>` +
+          `<text x="${cx}" y="${cy}" font-size="14" fill="${color}" text-anchor="middle" dominant-baseline="middle">${st.kind === 'router' ? '×' : '+'}</text>` +
+          textBlock(wrap(st.name, 18, 2), cx, s.y + s.h + 12, 9, '#45526a'));
+      } else {
+        const color = COLORS[st.kind] || COLORS.default;
+        front.push(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="6" fill="#fff" stroke="${color}" stroke-width="1.5"/>` +
+          `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="4" rx="2" fill="${color}"/>` +
+          `<text x="${cx}" y="${s.y + 13}" font-size="9" fill="${color}" text-anchor="middle" font-weight="600">${esc((st.desc && st.desc.label) || st.kind)}</text>` +
+          textBlock(wrap(st.name, 14, 3), cx, cy + 7, 11) +
+          (st.index ? `<circle cx="${s.x + s.w - 2}" cy="${s.y + 2}" r="8" fill="${color}"/><text x="${s.x + s.w - 2}" y="${s.y + 2}" font-size="8" fill="#fff" text-anchor="middle" dominant-baseline="middle">${st.index}</text>` : ''));
+      }
+    }
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="100%" style="max-width:${Math.round(vb[2])}px" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Diagrama del iFlow">` +
+      `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b778c"/></marker></defs>` +
+      back.join('') + edgeSvg + front.join('') + '</svg>';
+  }
+
+  /** Mapa de sistemas de un paquete: emisores → iFlows → receptores. */
+  function landscapeDiagram(flows) {
+    const senders = [], receivers = [];
+    const links = [];
+    flows.forEach((f, i) => {
+      f.analysis.senders.forEach(a => { if (!senders.includes(a.system)) senders.push(a.system); links.push([a.system, i, a.type, 's']); });
+      f.analysis.receivers.forEach(a => { if (!receivers.includes(a.system)) receivers.push(a.system); links.push([a.system, i, a.type, 'r']); });
+    });
+    const rowH = 64, boxH = 44;
+    const rows = Math.max(senders.length, receivers.length, flows.length, 1);
+    const H = rows * rowH + 40;
+    const W = 980;
+    const colX = { s: 20, f: 360, r: 760 };
+    const widths = { s: 200, f: 260, r: 200 };
+    const yOf = (n, i) => 30 + (H - 40 - n * rowH) / 2 + i * rowH;
+    const box = (x, y, w, label, fill, stroke, sub) =>
+      `<rect x="${x}" y="${y}" width="${w}" height="${boxH}" rx="6" fill="${fill}" stroke="${stroke}"/>` +
+      textBlock(wrap(label, Math.floor(w / 7), 2), x + w / 2, y + boxH / 2 - (sub ? 5 : 0), 11, '#1d2433', 600) +
+      (sub ? `<text x="${x + w / 2}" y="${y + boxH - 8}" font-size="9" fill="#5b6b7a" text-anchor="middle">${esc(sub)}</text>` : '');
+
+    let svg = '';
+    const pos = { s: {}, r: {}, f: {} };
+    senders.forEach((s, i) => { pos.s[s] = yOf(senders.length, i); });
+    receivers.forEach((s, i) => { pos.r[s] = yOf(receivers.length, i); });
+    flows.forEach((f, i) => { pos.f[i] = yOf(flows.length, i); });
+    for (const [sys, fi, type, dir] of links) {
+      const y1 = (dir === 's' ? pos.s[sys] : pos.f[fi]) + boxH / 2;
+      const y2 = (dir === 's' ? pos.f[fi] : pos.r[sys]) + boxH / 2;
+      const x1 = dir === 's' ? colX.s + widths.s : colX.f + widths.f;
+      const x2 = dir === 's' ? colX.f : colX.r;
+      const mx = (x1 + x2) / 2;
+      svg += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="#6b778c" stroke-width="1.3" marker-end="url(#arr2)"/>` +
+        `<text x="${mx}" y="${(y1 + y2) / 2 - 4}" font-size="9" fill="#c0392b" text-anchor="middle" font-weight="600">${esc(type)}</text>`;
+    }
+    senders.forEach(s => { svg += box(colX.s, pos.s[s], widths.s, s || '(sin nombre)', '#eef1f6', '#5b6b7a', 'Emisor'); });
+    receivers.forEach(s => { svg += box(colX.r, pos.r[s], widths.r, s || '(sin nombre)', '#eef1f6', '#5b6b7a', 'Receptor'); });
+    flows.forEach((f, i) => { svg += box(colX.f, pos.f[i], widths.f, f.name, '#f3f0ff', '#8a3ffc', 'iFlow v' + f.version); });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Mapa de sistemas del paquete">` +
+      `<defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b778c"/></marker></defs>` + svg + '</svg>';
+  }
+
+  IFD.diagram = { flowDiagram, landscapeDiagram, esc };
+})(window.IFD = window.IFD || {});
+
+</script>
+  <script>
+/*
+ * Generación del documento.
+ * Se construye una lista de bloques neutra y se exporta a HTML, Word o Markdown.
+ */
+(function (IFD) {
+  'use strict';
+  const { esc } = IFD.diagram;
+  const { isSecretKey, isPlaceholder, resolveParams } = IFD.analysis;
+  const { KIND_LABEL } = IFD.parser;
+
+  const PENDING = '⚠ Pendiente de completar';
+  const SEV_LABEL = { alta: 'Alta', media: 'Media', baja: 'Baja', info: 'Info' };
+
+  // ---------------- bloques ----------------
+  const B = {
+    h: (level, text, id) => ({ t: 'h', level, text, id }),
+    p: text => ({ t: 'p', text }),
+    pending: text => ({ t: 'pending', text: text || PENDING }),
+    list: items => ({ t: 'list', items }),
+    kv: rows => ({ t: 'kv', rows: rows.filter(r => r[1] !== undefined && r[1] !== null && r[1] !== '') }),
+    table: (head, rows, title) => ({ t: 'table', head, rows, title }),
+    code: (text, lang, title) => ({ t: 'code', text, lang, title }),
+    svg: svg => ({ t: 'svg', svg }),
+    finding: f => ({ t: 'finding', f }),
+    pagebreak: () => ({ t: 'pagebreak' })
+  };
+
+  function manual(text) { return text && text.trim() ? B.p(text.trim()) : B.pending(); }
+
+  // ---------------- adaptadores ----------------
+  const ENDPOINT_KEYS = ['address', 'urlPath', 'httpAddressWithoutQuery', 'url', 'Address', 'QueueName', 'queueName', 'QueueName_inbound', 'topic',
+    'directory', 'host', 'path', 'processDirectAddress', 'odataResourcePath', 'resourcePath', 'fileName'];
+  const AUTH_KEYS = ['senderAuthType', 'userRole', 'authenticationMethod', 'authentication', 'credentialName', 'privateKeyAlias', 'clientCertificates'];
+  const LABELS = {
+    address: 'Dirección', urlPath: 'Ruta', httpAddressWithoutQuery: 'URL', url: 'URL', senderAuthType: 'Autorización',
+    userRole: 'Rol de usuario', authenticationMethod: 'Autenticación', authentication: 'Autenticación', credentialName: 'Credencial (alias)',
+    privateKeyAlias: 'Clave privada (alias)', httpMethod: 'Método HTTP', requestTimeout: 'Timeout (ms)', httpRequestTimeout: 'Timeout (ms)',
+    proxyType: 'Tipo de proxy', locationID: 'Location ID (Cloud Connector)', messageExchangePattern: 'Patrón', soapWsdlURL: 'WSDL',
+    soapServiceName: 'Servicio', soapWsdlPortName: 'Puerto', IDocContentType: 'Content-Type IDoc', MessageProtocol: 'Protocolo de mensaje',
+    TransportProtocol: 'Protocolo de transporte', maximumBodySize: 'Tamaño máx. cuerpo (MB)', xsrfProtection: 'Protección XSRF',
+    WSSecurity: 'WS-Security', retryOnConnectionFailure: 'Reintento si falla la conexión', retryIteration: 'Nº reintentos', retryInterval: 'Intervalo reintento (s)',
+    throwExceptionOnFailure: 'Excepción si falla', allowedRequestHeaders: 'Headers permitidos (petición)', allowedResponseHeaders: 'Headers permitidos (respuesta)',
+    QueueName: 'Cola', queueName: 'Cola', processDirectAddress: 'Dirección ProcessDirect'
+  };
+  const ADAPTER_SHOW = ['address', 'urlPath', 'httpAddressWithoutQuery', 'url', 'Address', 'QueueName', 'queueName', 'processDirectAddress', 'httpMethod', 'MessageProtocol',
+    'messageExchangePattern', 'soapWsdlURL', 'soapServiceName', 'soapWsdlPortName', 'IDocContentType', 'senderAuthType', 'userRole', 'authenticationMethod',
+    'authentication', 'credentialName', 'privateKeyAlias', 'WSSecurity', 'proxyType', 'locationID', 'requestTimeout', 'httpRequestTimeout',
+    'retryOnConnectionFailure', 'retryIteration', 'retryInterval', 'throwExceptionOnFailure', 'maximumBodySize', 'xsrfProtection',
+    'allowedRequestHeaders', 'allowedResponseHeaders'];
+
+  function adapterEndpoint(a, art) {
+    const k = ENDPOINT_KEYS.find(x => a.props[x]);
+    return k ? resolveParams(a.props[k], art) : '';
+  }
+  function adapterAuth(a, art) {
+    const parts = [];
+    const p = a.props;
+    if (p.senderAuthType) parts.push(p.senderAuthType === 'RoleBased' ? 'Por rol' : p.senderAuthType);
+    if (p.userRole) parts.push('rol `' + p.userRole + '`');
+    if (p.authenticationMethod || p.authentication) parts.push(p.authenticationMethod || p.authentication);
+    if (p.credentialName) parts.push('credencial `' + resolveParams(p.credentialName, art) + '`');
+    if (p.privateKeyAlias) parts.push('clave `' + p.privateKeyAlias + '`');
+    return parts.join(', ');
+  }
+
+  // ---------------- resumen automático ----------------
+  function autoSummary(art) {
+    const a = art.analysis;
+    const s = [];
+    const ep = x => adapterEndpoint(x, art).replace(/^\{\{[^}]+\}\} = /, '');
+    const sysList = arr => arr.map(x => '**' + (x.system || '?') + '** (' + x.type + (ep(x) ? ', `' + ep(x) + '`' : '') + ')').join(', ');
+    const timer = Object.values(art.allSteps).some(x => x.kind === 'timer');
+    if (a.senders.length) s.push('El iFlow recibe mensajes de ' + sysList(a.senders) + '.');
+    else if (timer) s.push('El iFlow se ejecuta de forma planificada (temporizador).');
+    const main = art.processes.find(p => p.kind === 'main') || art.processes[0];
+    const steps = main ? main.steps : [];
+    const count = k => steps.filter(x => x.kind === k).length;
+    const ops = [];
+    if (count('contentModifier')) ops.push(count('contentModifier') + ' Content Modifier');
+    if (count('mapping')) ops.push(count('mapping') + ' mapeo(s)');
+    if (count('script')) ops.push(count('script') + ' script(s)');
+    if (count('router')) ops.push(count('router') + ' router(s) (' + steps.filter(x => x.kind === 'router').map(x => '«' + x.name + '»').join(', ') + ')');
+    if (count('multicast')) ops.push(count('multicast') + ' multicast');
+    if (count('dataStore')) ops.push('Data Store ' + steps.filter(x => x.kind === 'dataStore').map(x => '`' + x.props.storageName + '`').join(', '));
+    if (count('splitter')) ops.push(count('splitter') + ' splitter(s)');
+    if (ops.length) s.push('Por el camino usa ' + ops.join(', ') + '.');
+    if (a.receivers.length) s.push('Entrega el resultado a ' + sysList(a.receivers) + '.');
+    const ex = art.processes.flatMap(p => p.subProcesses).filter(x => x.kind === 'exception');
+    if (ex.length) s.push('Los errores se tratan en «' + ex.map(x => x.name).join('», «') + '».');
+    return s;
+  }
+
+  /** "AG1.SC1 → AG2.SC2" → [[valor1, valor2], ...] buscando en los Value Mappings cargados */
+  function valueMapPairs(key, vms) {
+    const m = key.match(/^(.*)\.([^.]*) → (.*)\.([^.]*)$/);
+    if (!m) return [];
+    const [, a1, s1, a2, s2] = m;
+    const rows = [];
+    for (const vm of vms) {
+      for (const g of vm.groups) {
+        const src = g.find(e => e.agency === a1 && e.schema === s1);
+        const dst = g.find(e => e.agency === a2 && e.schema === s2);
+        if (src && dst) rows.push([src.value, dst.value]);
+      }
+    }
+    return rows;
+  }
+
+  // ---------------- documento de un iFlow ----------------
+  function flowBlocks(art, ann, opts, base) {
+    const h = base || 1; // nivel de título base
+    const a = art.analysis;
+    const out = [];
+    const anchor = 'f-' + art.id.replace(/[^\w-]/g, '_');
+    out.push(B.h(h, art.name, anchor));
+    out.push(B.kv([
+      ['ID técnico', '`' + art.id + '`'],
+      ['Versión', art.version],
+      ['Última modificación', art.modified ? art.modified.toLocaleString('es-ES') : ''],
+      ['Responsable', ann.owner || PENDING],
+      ['Descripción en CPI', art.description]
+    ]));
+
+    // 1. Qué hace / por qué
+    out.push(B.h(h + 1, '1. Qué hace'));
+    if (ann.purpose && ann.purpose.trim()) out.push(B.p(ann.purpose.trim()));
+    out.push(B.p('**Resumen generado a partir del iFlow:** ' + autoSummary(art).join(' ')));
+    out.push(B.h(h + 1, '2. Por qué existe (contexto de negocio)'));
+    out.push(manual(ann.why));
+    if (ann.trigger || ann.volume) out.push(B.kv([['Disparador / frecuencia', ann.trigger], ['Volumen esperado', ann.volume]]));
+
+    // 3. Sistemas
+    out.push(B.h(h + 1, '3. Sistemas y conectividad'));
+    if (art.adapters.length) {
+      out.push(B.table(['Dirección', 'Sistema', 'Adaptador', 'Endpoint', 'Seguridad', 'Paso'],
+        art.adapters.map(x => [x.direction === 'Sender' ? 'Entrada' : 'Salida', x.system, x.type + (x.props.MessageProtocol && x.props.MessageProtocol !== 'None' ? ' / ' + x.props.MessageProtocol : ''),
+          adapterEndpoint(x, art), adapterAuth(x, art), x.stepName || ''])));
+      if (opts.technical) {
+        for (const x of art.adapters) {
+          out.push(B.h(h + 2, 'Adaptador ' + x.type + ' — ' + (x.direction === 'Sender' ? 'entrada desde ' : 'salida hacia ') + x.system));
+          out.push(B.kv(ADAPTER_SHOW.filter(k => x.props[k]).map(k => [LABELS[k] || k, resolveParams(x.props[k], art)])));
+        }
+      }
+    } else out.push(B.p('El iFlow no tiene adaptadores (p. ej. sólo se invoca por ProcessDirect o temporizador).'));
+
+    // 4. Diagrama
+    const svg = IFD.diagram.flowDiagram(art);
+    if (svg) { out.push(B.h(h + 1, '4. Diagrama del flujo')); out.push(B.svg(svg)); }
+
+    // 5. Pasos
+    out.push(B.h(h + 1, '5. Detalle paso a paso'));
+    const stepBlocks = (proc, title) => {
+      out.push(B.h(h + 2, title));
+      for (const s of proc.steps) {
+        const d = s.desc;
+        out.push(B.h(h + 3, s.index + '. ' + (s.name || '(sin nombre)') + ' — ' + d.label));
+        out.push(B.p(d.summary));
+        const note = (ann.stepNotes || {})[s.id];
+        if (note && note.trim()) out.push(B.p('**Nota funcional:** ' + note.trim()));
+        if (d.details.length) out.push(B.kv(d.details));
+        d.tables.forEach(t => out.push(B.table(t.head, t.rows, t.title)));
+        if (d.body) out.push(B.code(d.body.content, 'xml', 'Cuerpo del mensaje (' + d.body.type + ')'));
+        if (opts.technical && d.extra.length) out.push(B.kv(d.extra.map(([k, v]) => [k, v])));
+        if (s.next.length && !['router'].includes(s.kind)) {
+          const nx = s.next.map(f => (art.allSteps[f.target] || {}).name || f.target).filter(Boolean);
+          if (nx.length) out.push(B.p('_Siguiente:_ ' + nx.join(', ')));
+        }
+      }
+      proc.subProcesses.forEach(sp => stepBlocks(sp, (sp.kind === 'exception' ? 'Tratamiento de errores: ' : 'Subproceso: ') + sp.name));
+    };
+    art.processes.forEach(p => stepBlocks(p, (p.kind === 'main' ? 'Proceso principal: ' : 'Proceso local: ') + p.name));
+
+    // 6. Mapeos
+    const mappings = Object.values(a.mappings);
+    const xslts = Object.values(a.xslts);
+    if (mappings.length || xslts.length) {
+      out.push(B.h(h + 1, '6. Lógica de los mapeos'));
+      const usedIn = file => Object.values(art.allSteps).filter(s => s.kind === 'mapping' && s.desc.mappingRef === file).map(s => s.name);
+      for (const m of mappings) {
+        const used = usedIn(m.file);
+        out.push(B.h(h + 2, 'Message Mapping: ' + m.name + (used.length ? '' : ' (no usado)')));
+        out.push(B.kv([
+          ['Origen', m.source], ['Destino', m.target],
+          ['Usado en', used.join(', ') || 'Ningún paso del iFlow'],
+          ['Reglas', m.stats.total + ' (directas ' + m.stats.direct + ', constantes ' + m.stats.constant + ', condicionales ' + m.stats.conditional +
+            ', value mapping ' + m.stats.valueMapping + ', fechas ' + m.stats.date + ', property/header ' + m.stats.property + ', otras ' + m.stats.other + ')'],
+          ['Value Mappings usados', m.valueMaps.join('; ')],
+          ['Librerías de funciones', m.funcLibs.join(', ')], ['UDF', m.udfs.join(', ')]
+        ]));
+        const note = (ann.mappingNotes || {})[m.file];
+        if (note && note.trim()) out.push(B.p('**Nota funcional:** ' + note.trim()));
+        if (!used.length && !opts.unusedDetail) { out.push(B.p('_Detalle omitido: el mapeo no se usa en el flujo._')); continue; }
+        const rules = opts.allRules ? m.rules : m.rules.filter(r => r.type !== 'Directo 1:1' && r.type !== 'Constante');
+        out.push(B.table(['Campo destino', 'Regla', 'Tipo'], rules.map(r => [r.target, r.expr, r.type]),
+          opts.allRules ? 'Reglas de mapeo' : 'Reglas con lógica (se omiten ' + (m.rules.length - rules.length) + ' asignaciones directas y constantes)'));
+        if (!opts.allRules) {
+          const consts = m.rules.filter(r => r.type === 'Constante');
+          if (consts.length) out.push(B.table(['Campo destino', 'Valor fijo'], consts.map(r => [r.target, r.expr]), 'Constantes'));
+        }
+        for (const t of m.fixTables) out.push(B.table(['Valor origen', 'Valor destino'], t.rows, t.id + ' (Fix Values' + (t.default ? ', por defecto "' + t.default + '"' : '') + ')'));
+        // contenido de los Value Mappings si se han cargado en la sesión
+        for (const vm of m.valueMaps) {
+          const pairs = valueMapPairs(vm, opts.valueMappings || []);
+          if (pairs.length) out.push(B.table(['Valor origen', 'Valor destino'], pairs, 'Value Mapping ' + vm));
+        }
+      }
+      for (const x of xslts) {
+        const used = usedIn(x.file);
+        out.push(B.h(h + 2, 'XSLT: ' + x.name + (used.length ? '' : ' (no usado)')));
+        out.push(B.kv([['Usado en', used.join(', ') || 'Ningún paso del iFlow'], ['Salida', x.output], ['Parámetros', x.params.join(', ')]]));
+        if (x.comments.length) out.push(B.p('**Comentarios del autor:** ' + x.comments.join(' ')));
+        if (x.templates.length) out.push(B.table(['Plantilla (match)', 'Qué hace'], x.templates.map(t => [t.match || 'name=' + t.name, t.note || ''])));
+        const note = (ann.mappingNotes || {})[x.file];
+        if (note && note.trim()) out.push(B.p('**Nota funcional:** ' + note.trim()));
+        if (opts.code) out.push(B.code(art.files[x.file], 'xml', x.name));
+      }
+    }
+
+    // 7. Scripts
+    const scripts = Object.values(a.scripts);
+    const external = Array.from(new Set(Object.values(art.allSteps)
+      .filter(s => s.kind === 'script' && s.props.scriptBundleId && !a.scripts[s.props.scriptBundleId + '/' + s.props.script])
+      .map(s => s.props.script + ' (' + s.props.scriptBundleId + ')')));
+    if (scripts.length || external.length) {
+      out.push(B.h(h + 1, '7. Scripts Groovy'));
+      for (const g of scripts) {
+        const used = Object.values(art.allSteps).filter(s => s.kind === 'script' && s.props.script === g.name &&
+          (g.collection ? s.props.scriptBundleId === g.collection : !s.props.scriptBundleId)).map(s => s.name);
+        const libUse = Object.values(a.mappings).filter(m => m.funcLibs.includes(g.name)).map(m => m.name);
+        out.push(B.h(h + 2, g.name + (g.collection ? ' (Script Collection ' + g.collection + ')' : '') + (used.length || libUse.length ? '' : ' (no usado)')));
+        out.push(B.kv([['Usado en', used.concat(libUse.map(x => 'mapeo ' + x)).join(', ') || 'Ningún paso del iFlow'], ['Líneas', String(g.lines)], ['Funciones', g.functions.join(', ')]]));
+        const note = (ann.scriptNotes || {})[g.name];
+        if (note && note.trim()) out.push(B.p('**Explicación funcional:** ' + note.trim()));
+        out.push(B.list(g.summary));
+        if (g.comments.length) out.push(B.p('**Comentarios del autor en el código:** ' + g.comments.slice(0, 12).join(' · ')));
+        const io = [];
+        if (g.readsProps.length || g.readsHeaders.length) io.push(['Entrada', [...g.readsProps.map(x => 'property `' + x + '`'), ...g.readsHeaders.map(x => 'header `' + x + '`')].join(', ')]);
+        if (g.writesProps.length || g.writesHeaders.length) io.push(['Salida', [...g.writesProps.map(x => 'property `' + x + '`'), ...g.writesHeaders.map(x => 'header `' + x + '`')].join(', ')]);
+        if (io.length) out.push(B.kv(io));
+        g.risks.forEach(r => out.push(B.finding({ severity: r.severity, category: 'Seguridad', text: r.text, where: g.name })));
+        if (opts.code) out.push(B.code(g.code || art.files[g.file], 'groovy', g.name));
+      }
+      if (external.length) out.push(B.p('Scripts de Script Collections externas (su código no viene en el export): ' + external.map(x => '`' + x + '`').join(', ') + '.'));
+    }
+
+    // 8. Parámetros
+    if (art.params.length) {
+      out.push(B.h(h + 1, '8. Parámetros externalizados'));
+      out.push(B.table(['Parámetro', 'Valor actual', 'Descripción'], art.params.map(p => [
+        '`' + p.key + '`',
+        isSecretKey(p.key) && p.value ? '•••••• (oculto)' : (p.value || '(vacío)'),
+        p.description || ''])));
+      out.push(B.p('_Los valores corresponden al momento del export y pueden variar por entorno (DEV/QA/PRD)._'));
+    }
+
+    // 9. Errores
+    out.push(B.h(h + 1, '9. Gestión de errores y monitorización'));
+    const ex = art.processes.flatMap(p => p.subProcesses).filter(x => x.kind === 'exception');
+    out.push(B.kv([
+      ['Exception Subprocess', ex.length ? ex.map(x => x.name + ' (' + x.steps.map(s => s.name).filter(Boolean).join(' → ') + ')').join('; ') : 'No tiene'],
+      ['Devolver excepción al emisor', art.collabProps.returnExceptionToSender === 'true' ? 'Sí' : art.collabProps.returnExceptionToSender === 'false' ? 'No' : ''],
+      ['Nivel de log', art.collabProps.log],
+      ['Custom Header Properties', Array.from(new Set(Object.values(a.scripts).flatMap(g => g.customHeaders))).join(', ')],
+      ['Adjuntos en el log', Array.from(new Set(Object.values(a.scripts).flatMap(g => g.attachments))).join(', ')]
+    ]));
+    out.push(B.p('**Reprocesos y actuación ante errores:**'));
+    out.push(manual(ann.errorHandling));
+
+    // 10. Seguridad y dependencias
+    out.push(B.h(h + 1, '10. Seguridad y dependencias'));
+    out.push(B.kv([
+      ['Roles de entrada', a.userRoles.join(', ')],
+      ['Credenciales (alias en Security Material)', a.credentialAliases.join(', ')],
+      ['Script Collections', a.scriptCollections.join(', ')],
+      ['Value Mappings', a.valueMaps.join('; ')],
+      ['Data Stores', a.dataStores.join(', ')]
+    ]));
+
+    // 11. Hallazgos
+    out.push(B.h(h + 1, '11. Hallazgos y recomendaciones'));
+    if (a.findings.length) a.findings.forEach(f => out.push(B.finding(f)));
+    else out.push(B.p('No se han detectado incidencias automáticas.'));
+
+    // 12. Soporte
+    out.push(B.h(h + 1, '12. Soporte e historial'));
+    out.push(B.kv([['Contactos / soporte', ann.support || PENDING]]));
+    out.push(B.p('**Historial de cambios:**'));
+    out.push(manual(ann.history));
+    return out;
+  }
+
+  function short(t) { t = String(t || ''); return t.length > 220 ? t.slice(0, 217).replace(/\s+\S*$/, '') + '…' : t; }
+
+  // ---------------- documento de paquete ----------------
+  function packageBlocks(flows, pkg, ann, opts) {
+    const out = [];
+    const pAnn = ann.package || {};
+    const name = pAnn.name || (pkg && pkg.name) || 'Paquete de integración';
+    out.push(B.h(1, 'Paquete: ' + name, 'pkg'));
+    out.push(B.kv([
+      ['Nº de iFlows', String(flows.length)],
+      ['Versión del paquete', pkg && pkg.version],
+      ['Responsable', pAnn.owner || PENDING],
+      ['Generado', new Date().toLocaleString('es-ES')]
+    ]));
+    out.push(B.h(2, 'Objetivo del paquete'));
+    out.push(manual(pAnn.description || (pkg && pkg.description)));
+
+    out.push(B.h(2, 'iFlows del paquete'));
+    out.push(B.table(['iFlow', 'Versión', 'Origen', 'Destino', 'Qué hace', 'Hallazgos'],
+      flows.map(f => {
+        const fa = (ann.flows || {})[f.id] || {};
+        const sev = f.analysis.findings.reduce((m, x) => ((m[x.severity] = (m[x.severity] || 0) + 1), m), {});
+        return [f.name, f.version,
+          f.analysis.senders.map(x => x.system + ' (' + x.type + ')').join(', ') || '—',
+          f.analysis.receivers.map(x => x.system + ' (' + x.type + ')').join(', ') || '—',
+          short((fa.purpose || '').split('\n')[0] || autoSummary(f)[0] || ''),
+          ['alta', 'media', 'baja'].filter(k => sev[k]).map(k => sev[k] + ' ' + k).join(', ') || '—'];
+      })));
+
+    out.push(B.h(2, 'Mapa de sistemas'));
+    out.push(B.svg(IFD.diagram.landscapeDiagram(flows)));
+
+    // dependencias compartidas
+    const matrix = (label, getter) => {
+      const m = {};
+      flows.forEach(f => new Set(getter(f)).forEach(v => { (m[v] = m[v] || []).push(f.name); }));
+      return Object.entries(m).map(([k, v]) => [label, '`' + k + '`', v.join(', '), v.length > 1 ? 'Sí' : '']);
+    };
+    const deps = [
+      ...matrix('Credencial', f => f.analysis.credentialAliases),
+      ...matrix('Script Collection', f => f.analysis.scriptCollections),
+      ...matrix('Value Mapping', f => f.analysis.valueMaps.map(v => v.split(' → ')[0].split('.')[0] + ' → ' + (v.split(' → ')[1] || '').split('.')[0])),
+      ...matrix('Data Store', f => f.analysis.dataStores),
+      ...matrix('Rol de entrada', f => f.analysis.userRoles)
+    ];
+    out.push(B.h(2, 'Dependencias'));
+    if (deps.length) out.push(B.table(['Tipo', 'Elemento', 'Usado por', 'Compartido'], deps));
+    else out.push(B.p('Sin dependencias externas detectadas.'));
+
+    out.push(B.h(2, 'Hallazgos del paquete'));
+    const all = flows.flatMap(f => f.analysis.findings.map(x => ({ ...x, flow: f.name })));
+    const bySev = s => all.filter(x => x.severity === s).length;
+    out.push(B.kv([['Alta', String(bySev('alta'))], ['Media', String(bySev('media'))], ['Baja', String(bySev('baja'))], ['Info', String(bySev('info'))]]));
+    const important = all.filter(x => x.severity === 'alta' || x.severity === 'media');
+    if (important.length) out.push(B.table(['Severidad', 'iFlow', 'Hallazgo'], important.map(x => [SEV_LABEL[x.severity], x.flow, x.text])));
+
+    if (pAnn.notes) { out.push(B.h(2, 'Notas')); out.push(B.p(pAnn.notes)); }
+
+    flows.forEach(f => {
+      out.push(B.pagebreak());
+      out.push(...flowBlocks(f, (ann.flows || {})[f.id] || {}, opts, 2));
+    });
+    return out;
+  }
+
+  // ---------------- enmascarado ----------------
+  const SAFE_HOSTS = /(^|\.)(w3\.org|sap\.com|xmlsoap\.org|oasis-open\.org|apache\.org|openxmlformats\.org|microsoft\.com)$/i;
+  function makeMasker(enabled, literals) {
+    const map = new Map();
+    const lits = (literals || []).filter(l => l && l.length >= 3).sort((a, b) => b.length - a.length);
+    const fn = text => {
+      if (!enabled || !text) return text;
+      let t = String(text);
+      lits.forEach(l => { t = t.split(l).join('<usuario>'); });
+      return t
+        .replace(/\b(https?|sftp|ftp|amqp|jdbc:\w+):\/\/([^\/\s:?"'<>#\\]+)/gi, (m0, scheme, host) => {
+          if (SAFE_HOSTS.test(host)) return m0;
+          if (!map.has(host)) map.set(host, '<host-' + (map.size + 1) + '>');
+          return scheme + '://' + map.get(host);
+        })
+        .replace(/\b[\w.+-]+@[\w-]+(\.[\w-]+)+\b/g, '<email>')
+        .replace(/\b(\d{1,3}\.){3}\d{1,3}\b/g, '<ip>');
+    };
+    fn.map = map;
+    return fn;
+  }
+
+  // ---------------- render HTML ----------------
+  function inlineHtml(text) {
+    return esc(text)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|\s)_([^_]+)_(?=\s|$|[.,;:])/g, '$1<em>$2</em>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function toHtmlBody(blocks, mask) {
+    const m = t => mask(t == null ? '' : String(t));
+    return blocks.map(b => {
+      switch (b.t) {
+        case 'h': return `<h${b.level}${b.id ? ` id="${esc(b.id)}"` : ''}>${inlineHtml(m(b.text))}</h${b.level}>`;
+        case 'p': return `<p>${inlineHtml(m(b.text))}</p>`;
+        case 'pending': return `<p class="pending">${inlineHtml(b.text)}</p>`;
+        case 'list': return '<ul>' + b.items.map(i => `<li>${inlineHtml(m(i))}</li>`).join('') + '</ul>';
+        case 'kv': return b.rows.length ? '<table class="kv">' + b.rows.map(r => `<tr><th>${inlineHtml(r[0])}</th><td>${r[1] === PENDING ? `<span class="pending">${PENDING}</span>` : inlineHtml(m(r[1]))}</td></tr>`).join('') + '</table>' : '';
+        case 'table': return (b.title ? `<div class="tcap">${inlineHtml(m(b.title))}</div>` : '') +
+          '<table class="grid"><thead><tr>' + b.head.map(x => `<th>${esc(x)}</th>`).join('') + '</tr></thead><tbody>' +
+          b.rows.map(r => '<tr>' + r.map(c => `<td>${inlineHtml(m(c))}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+        case 'code': return (b.title ? `<div class="tcap">${esc(b.title)}</div>` : '') + `<pre><code>${esc(m(b.text))}</code></pre>`;
+        case 'svg': return `<div class="diagram">${b.svg.replace(/>([^<]+)</g, (x, t) => '>' + esc(m(t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'))) + '<')}</div>`;
+        case 'finding': return `<div class="finding sev-${b.f.severity}"><span class="badge">${SEV_LABEL[b.f.severity]}</span><span class="cat">${esc(b.f.category)}</span> ${inlineHtml(m(b.f.text))}${b.f.where ? ` <span class="where">(${inlineHtml(m(b.f.where))})</span>` : ''}</div>`;
+        case 'pagebreak': return '<div class="pagebreak"></div>';
+        default: return '';
+      }
+    }).join('\n');
+  }
+
+  const DOC_CSS = `
+  body{font-family:"Segoe UI",Arial,sans-serif;color:#1d2433;line-height:1.5;max-width:1000px;margin:0 auto;padding:32px;font-size:14px}
+  h1{font-size:26px;border-bottom:3px solid #0a6ed1;padding-bottom:6px;margin-top:32px}
+  h2{font-size:20px;color:#0a4f96;margin-top:28px;border-bottom:1px solid #d5dce6;padding-bottom:4px}
+  h3{font-size:16px;margin-top:22px;color:#223}
+  h4{font-size:14px;margin:16px 0 4px;color:#334}
+  code{background:#f1f3f7;border-radius:3px;padding:1px 4px;font-family:Consolas,Menlo,monospace;font-size:12px}
+  pre{background:#f6f8fa;border:1px solid #d5dce6;border-radius:6px;padding:12px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-word}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;margin:8px 0 14px;width:100%;font-size:12.5px}
+  table.grid th,table.grid td{border:1px solid #d5dce6;padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  table.grid th{white-space:nowrap}
+  table.grid th{background:#eef3f9}
+  table.kv{width:auto;min-width:50%}
+  table.kv th{text-align:left;padding:3px 14px 3px 0;color:#5b6b7a;font-weight:600;vertical-align:top;white-space:nowrap}
+  table.kv td{padding:3px 0;overflow-wrap:anywhere}
+  .tcap{font-weight:600;font-size:12.5px;margin-top:10px;color:#45526a}
+  .pending{background:#fff4ce;color:#7a5b00;padding:2px 6px;border-radius:3px;font-style:italic}
+  .finding{border-left:4px solid #999;background:#f7f7f7;padding:6px 10px;margin:6px 0;font-size:13px}
+  .finding .badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;color:#fff;background:#888;margin-right:6px}
+  .finding .cat{font-weight:600;margin-right:4px}.finding .where{color:#5b6b7a}
+  .sev-alta{border-color:#c0392b;background:#fdf0ee}.sev-alta .badge{background:#c0392b}
+  .sev-media{border-color:#e67e22;background:#fef6ec}.sev-media .badge{background:#e67e22}
+  .sev-baja{border-color:#2f6fde;background:#eef4fd}.sev-baja .badge{background:#2f6fde}
+  .sev-info .badge{background:#5b6b7a}
+  .diagram{overflow-x:auto;border:1px solid #d5dce6;border-radius:6px;padding:8px;background:#fff;margin:8px 0}
+  .cover{border:1px solid #d5dce6;border-radius:8px;padding:12px 16px;background:#f7f9fc;font-size:12px;color:#45526a}
+  .classif{float:right;font-weight:700;color:#c0392b;border:1px solid #c0392b;padding:1px 8px;border-radius:3px}
+  @media print{body{max-width:none;padding:0}.pagebreak{page-break-after:always}pre{white-space:pre-wrap}h2,h3,h4{page-break-after:avoid}table,.finding{page-break-inside:avoid}}
+  `;
+
+  function coverHtml(opts, mask) {
+    const masked = mask.map && mask.map.size ? ' · URLs y hosts enmascarados' : '';
+    return `<div class="cover"><span class="classif">${esc(opts.classification || 'Uso interno')}</span>` +
+      `Documento generado el ${esc(new Date().toLocaleString('es-ES'))} con iFlow Doc (procesamiento local)${masked}.` +
+      ` Las secciones marcadas como <span class="pending">pendiente</span> deben completarse manualmente.</div>`;
+  }
+
+  function toHtml(blocks, title, opts) {
+    const mask = makeMasker(opts.maskHosts, opts.sensitive);
+    const body = toHtmlBody(blocks, mask);
+    return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title>` +
+      `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">` +
+      `<style>${DOC_CSS}</style></head><body>${coverHtml(opts, mask)}${body}</body></html>`;
+  }
+
+  // ---------------- render Markdown ----------------
+  function mdCell(t) { return String(t == null ? '' : t).replace(/\|/g, '\\|').replace(/\n/g, '<br>'); }
+  function toMarkdown(blocks, title, opts) {
+    const m = makeMasker(opts.maskHosts, opts.sensitive);
+    const lines = ['> ' + (opts.classification || 'Uso interno') + ' · Generado el ' + new Date().toLocaleString('es-ES') + ' con iFlow Doc (procesamiento local).', ''];
+    for (const b of blocks) {
+      switch (b.t) {
+        case 'h': lines.push('#'.repeat(Math.min(b.level, 6)) + ' ' + m(b.text), ''); break;
+        case 'p': lines.push(m(b.text), ''); break;
+        case 'pending': lines.push('> **' + b.text + '**', ''); break;
+        case 'list': b.items.forEach(i => lines.push('- ' + m(i))); lines.push(''); break;
+        case 'kv': if (b.rows.length) { lines.push('| | |', '|---|---|'); b.rows.forEach(r => lines.push('| **' + mdCell(r[0]) + '** | ' + mdCell(m(r[1])) + ' |')); lines.push(''); } break;
+        case 'table':
+          if (b.title) lines.push('**' + m(b.title) + '**', '');
+          lines.push('| ' + b.head.join(' | ') + ' |', '|' + b.head.map(() => '---').join('|') + '|');
+          b.rows.forEach(r => lines.push('| ' + r.map(c => mdCell(m(c))).join(' | ') + ' |'));
+          lines.push(''); break;
+        case 'code': if (b.title) lines.push('**' + b.title + '**', ''); lines.push('```' + (b.lang || ''), m(b.text), '```', ''); break;
+        case 'svg': lines.push('_(Diagrama disponible en la exportación HTML/Word)_', ''); break;
+        case 'finding': lines.push('- **[' + SEV_LABEL[b.f.severity] + ' · ' + b.f.category + ']** ' + m(b.f.text) + (b.f.where ? ' _(' + m(b.f.where) + ')_' : '')); break;
+        case 'pagebreak': lines.push('', '---', ''); break;
+      }
+    }
+    return lines.join('\n');
+  }
+
+  IFD.docgen = { flowBlocks, packageBlocks, toHtml, toHtmlBody, toMarkdown, makeMasker, autoSummary, DOC_CSS, coverHtml, PENDING };
+})(window.IFD = window.IFD || {});
+
+</script>
+  <script>
+/*
+ * Exportación a Word (.docx real, Office Open XML) sin librerías externas.
+ * Incluye un escritor ZIP mínimo (sin compresión) y la conversión de bloques a WordprocessingML.
+ */
+(function (IFD) {
+  'use strict';
+
+  // ---------------- ZIP (método "store") ----------------
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function zipStore(files) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name);
+      const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+      const crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, 0, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true);
+      lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + data.length;
+    }
+    const cdSize = central.reduce((s, p) => s + p.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)]);
+  }
+
+  // ---------------- WordprocessingML ----------------
+  const x = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const SEV = { alta: ['C0392B', 'FDF0EE', 'ALTA'], media: ['E67E22', 'FEF6EC', 'MEDIA'], baja: ['2F6FDE', 'EEF4FD', 'BAJA'], info: ['5B6B7A', 'F3F4F6', 'INFO'] };
+
+  function run(text, o) {
+    o = o || {};
+    const pr = [];
+    if (o.font) pr.push(`<w:rFonts w:ascii="${o.font}" w:hAnsi="${o.font}" w:cs="${o.font}"/>`);
+    if (o.b) pr.push('<w:b/>');
+    if (o.i) pr.push('<w:i/>');
+    if (o.color) pr.push(`<w:color w:val="${o.color}"/>`);
+    if (o.sz) pr.push(`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`);
+    if (o.hl) pr.push(`<w:highlight w:val="${o.hl}"/>`);
+    if (o.shd) pr.push(`<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`);
+    const lines = String(text).split('\n');
+    return lines.map((l, i) => `<w:r>${pr.length ? '<w:rPr>' + pr.join('') + '</w:rPr>' : ''}${i ? '<w:br/>' : ''}<w:t xml:space="preserve">${x(l)}</w:t></w:r>`).join('');
+  }
+
+  /** Texto con `código`, **negrita** y _cursiva_ → runs */
+  function inline(text, base) {
+    const out = [];
+    const re = /`([^`]+)`|\*\*([^*]+)\*\*|(^|\s)_([^_]+)_(?=\s|$|[.,;:])/g;
+    let last = 0, m;
+    const s = String(text == null ? '' : text);
+    while ((m = re.exec(s))) {
+      const pre = m[3] || '';
+      if (m.index + pre.length > last) out.push(run(s.slice(last, m.index) + pre, base));
+      if (m[1] !== undefined) out.push(run(m[1], { ...base, font: 'Consolas', shd: 'EEF1F6', sz: (base && base.sz) || 18 }));
+      else if (m[2] !== undefined) out.push(run(m[2], { ...base, b: true }));
+      else out.push(run(m[4], { ...base, i: true }));
+      last = re.lastIndex;
+    }
+    if (last < s.length) out.push(run(s.slice(last), base));
+    return out.join('');
+  }
+
+  const para = (content, pPr) => `<w:p>${pPr ? '<w:pPr>' + pPr + '</w:pPr>' : ''}${content}</w:p>`;
+
+  function cell(content, o) {
+    o = o || {};
+    return `<w:tc><w:tcPr>${o.w ? `<w:tcW w:w="${o.w}" w:type="pct"/>` : ''}${o.shd ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>` : ''}</w:tcPr>` +
+      para(content, '<w:spacing w:before="20" w:after="20"/>') + '</w:tc>';
+  }
+
+  function table(rows, o) {
+    o = o || {};
+    const borders = o.noBorders
+      ? '<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>'
+      : '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="D5DCE6"/>`).join('') + '</w:tblBorders>';
+    return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>${borders}<w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
+      rows.join('') + '</w:tbl>' + para('', '<w:spacing w:after="60"/>');
+  }
+
+  function blocksToXml(blocks, mask, images) {
+    const out = [];
+    const m = t => mask(t == null ? '' : String(t));
+    const SZ = 19;
+    for (const b of blocks) {
+      switch (b.t) {
+        case 'h': out.push(para(inline(m(b.text)), `<w:pStyle w:val="Heading${Math.min(b.level, 4)}"/>`)); break;
+        case 'p': out.push(para(inline(m(b.text), { sz: SZ }))); break;
+        case 'pending': out.push(para(run(b.text, { i: true, hl: 'yellow', color: '7A5B00', sz: SZ }))); break;
+        case 'list': b.items.forEach(i => out.push(para(run('•  ', { sz: SZ }) + inline(m(i), { sz: SZ }), '<w:ind w:left="360" w:hanging="220"/><w:spacing w:after="40"/>'))); break;
+        case 'kv':
+          if (b.rows.length) out.push(table(b.rows.map(r => '<w:tr>' + cell(inline(r[0], { b: true, color: '5B6B7A', sz: 18 }), { w: 1500 }) +
+            cell(r[1] === IFD.docgen.PENDING ? run(r[1], { i: true, hl: 'yellow', sz: 18 }) : inline(m(r[1]), { sz: 18 }), { w: 3500 }) + '</w:tr>'), { noBorders: true }));
+          break;
+        case 'table':
+          if (b.title) out.push(para(inline(m(b.title), { b: true, color: '45526A', sz: 18 }), '<w:keepNext/><w:spacing w:before="120" w:after="40"/>'));
+          out.push(table([
+            '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + b.head.map(h => cell(run(h, { b: true, sz: 17 }), { shd: 'EEF3F9' })).join('') + '</w:tr>',
+            ...b.rows.map(r => '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + r.map(c => cell(inline(m(c), { sz: 17 }))).join('') + '</w:tr>')
+          ]));
+          break;
+        case 'code': {
+          if (b.title) out.push(para(run(b.title, { b: true, color: '45526A', sz: 18 }), '<w:keepNext/><w:spacing w:before="120" w:after="40"/>'));
+          const lines = m(b.text).replace(/\t/g, '    ').split(/\r?\n/);
+          lines.forEach(l => out.push(para(run(l || ' ', { font: 'Consolas', sz: 15 }),
+            '<w:shd w:val="clear" w:color="auto" w:fill="F6F8FA"/><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/>')));
+          out.push(para('', '<w:spacing w:after="80"/>'));
+          break;
+        }
+        case 'svg': {
+          const img = images.get(b.svg);
+          if (!img) { out.push(para(run('(Diagrama disponible en la exportación HTML)', { i: true, sz: SZ }))); break; }
+          const maxW = 6120000; // 17 cm en EMU
+          const cx = Math.min(maxW, Math.round(img.w * 9525));
+          const cy = Math.round(cx * img.h / img.w);
+          out.push(para(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${img.n}" name="Diagrama ${img.n}"/>` +
+            '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+            `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${img.n}" name="diagrama${img.n}.png"/><pic:cNvPicPr/></pic:nvPicPr>` +
+            `<pic:blipFill><a:blip r:embed="rIdImg${img.n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+            `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>` +
+            '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>', '<w:jc w:val="center"/>'));
+          break;
+        }
+        case 'finding': {
+          const [c, bg, label] = SEV[b.f.severity] || SEV.info;
+          out.push(para(run(' ' + label + ' ', { b: true, color: 'FFFFFF', shd: c, sz: 16 }) + run('  ' + b.f.category + '  ', { b: true, sz: 18 }) +
+            inline(m(b.f.text), { sz: 18 }) + (b.f.where ? run('  (' + m(b.f.where) + ')', { color: '5B6B7A', sz: 18 }) : ''),
+          `<w:pBdr><w:left w:val="single" w:sz="24" w:space="6" w:color="${c}"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="${bg}"/><w:spacing w:before="60" w:after="60"/><w:ind w:left="120"/>`));
+          break;
+        }
+        case 'pagebreak': out.push(para('<w:r><w:br w:type="page"/></w:r>')); break;
+      }
+    }
+    return out.join('');
+  }
+
+  const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="es-ES"/></w:rPr></w:rPrDefault>
+<w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="2" w:color="0A6ED1"/></w:pBdr><w:spacing w:before="360" w:after="160"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="1D2433"/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="300" w:after="120"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="0A4F96"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="220" w:after="80"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/><w:color w:val="223344"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading4"><w:name w:val="heading 4"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="160" w:after="60"/><w:outlineLvl w:val="3"/></w:pPr><w:rPr><w:b/><w:color w:val="334455"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:style>
+</w:styles>`;
+
+  /**
+   * @param blocks bloques de docgen
+   * @param opts opciones (maskHosts, sensitive, classification)
+   * @param pngs Map svg → { bytes: Uint8Array, w, h }
+   */
+  function build(blocks, title, opts, pngs) {
+    const mask = IFD.docgen.makeMasker(opts.maskHosts, opts.sensitive);
+    const images = new Map();
+    let n = 0;
+    pngs.forEach((v, k) => images.set(k, { ...v, n: ++n }));
+    const cover = para(run((opts.classification || 'Uso interno').toUpperCase(), { b: true, color: 'C0392B', sz: 18 }) +
+      run('   Generado el ' + new Date().toLocaleString('es-ES') + ' con iFlow Doc (procesamiento local)' + (opts.maskHosts ? ' · hosts y usuarios enmascarados' : '') +
+        '. Las secciones marcadas como pendientes deben completarse manualmente.', { color: '5B6B7A', sz: 17 }),
+    '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="D5DCE6"/></w:pBdr>');
+    const body = cover + blocksToXml(blocks, mask, images);
+    const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+      'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+      'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1021" w:bottom="1134" w:left="1021" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+
+    const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      Array.from(images.values()).map(i => `<Relationship Id="rIdImg${i.n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/diagrama${i.n}.png"/>`).join('') +
+      '</Relationships>';
+    const files = [
+      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        '<Default Extension="png" ContentType="image/png"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+        '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>' },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>' },
+      { name: 'docProps/core.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+        'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+        `<dc:title>${x(title)}</dc:title><dc:creator>iFlow Doc</dc:creator><cp:keywords>${x(opts.classification || '')}</cp:keywords>` +
+        `<dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</dcterms:created></cp:coreProperties>` },
+      { name: 'word/document.xml', data: doc },
+      { name: 'word/styles.xml', data: STYLES },
+      { name: 'word/_rels/document.xml.rels', data: rels },
+      ...Array.from(images.values()).map(i => ({ name: `word/media/diagrama${i.n}.png`, data: i.bytes }))
+    ];
+    return zipStore(files);
+  }
+
+  IFD.docx = { build, crc32 };
+})(window.IFD = window.IFD || {});
+
+</script>
+  <script>
+/*
+ * Interfaz de iFlow Doc.
+ * Estado en memoria; solo las notas manuales se guardan en el navegador (localStorage).
+ */
+(function (IFD) {
+  'use strict';
+  const { esc } = IFD.diagram;
+  const STORE = 'iflowdoc.notes.v1';
+
+  const state = {
+    flows: [], collections: [], valueMappings: [], pkg: null, errors: [],
+    selected: null, tab: 'form',
+    opts: { maskHosts: false, code: true, allRules: false, technical: true, unusedDetail: false, classification: 'Uso interno' },
+    ann: loadNotes()
+  };
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  // ---------------- notas ----------------
+  function loadNotes() {
+    try { const n = JSON.parse(localStorage.getItem(STORE)); if (n && n.flows) return n; } catch (e) { /* vacío */ }
+    return { package: {}, flows: {} };
+  }
+  let saveTimer;
+  function saveNotes() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(state.ann)); } catch (e) { /* cuota */ } }, 300);
+  }
+  function flowAnn(id) { return (state.ann.flows[id] = state.ann.flows[id] || { stepNotes: {}, mappingNotes: {}, scriptNotes: {} }); }
+
+  function toast(msg, isErr) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => { t.className = 'toast'; }, isErr ? 6000 : 3000);
+  }
+
+  // ---------------- carga de ficheros ----------------
+  async function handleFiles(list) {
+    const files = Array.from(list).filter(f => /\.zip$/i.test(f.name));
+    if (!files.length) return toast('Sólo se admiten ficheros .zip exportados de Integration Suite', true);
+    $('#drop').classList.add('busy');
+    let added = 0;
+    for (const f of files) {
+      try {
+        const res = await IFD.parser.parseZipFile(new Uint8Array(await f.arrayBuffer()), f.name);
+        if (res.pkg) state.pkg = res.pkg;
+        for (const a of res.artifacts) {
+          if (a.kind === 'iflow') {
+            const i = state.flows.findIndex(x => x.id === a.id);
+            if (i >= 0) state.flows[i] = a; else state.flows.push(a);
+            added++;
+          } else if (a.kind === 'scriptCollection') {
+            state.collections = state.collections.filter(x => x.id !== a.id).concat(a);
+          } else if (a.kind === 'valueMapping') {
+            state.valueMappings = state.valueMappings.filter(x => x.id !== a.id).concat(a);
+          } else if (a.kind === 'error') {
+            state.errors.push(a.name + ': ' + a.error);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        toast(f.name + ': ' + err.message, true);
+      }
+    }
+    // (re)analizar todo: una Script Collection cargada después también resuelve scripts de iFlows previos
+    for (const a of state.flows) {
+      try { IFD.analysis.analyzeIflow(a, state.collections); } catch (err) { console.error(err); toast(a.name + ': ' + err.message, true); }
+    }
+    $('#drop').classList.remove('busy');
+    if (added) toast(added + ' iFlow(s) cargado(s). Nada ha salido de este equipo.');
+    if (!state.selected || (state.selected !== 'pkg' && !state.flows.some(f => f.id === state.selected))) {
+      state.selected = state.flows.length > 1 ? 'pkg' : (state.flows[0] || {}).id || null;
+    }
+    render();
+  }
+
+  // ---------------- documento ----------------
+  function docOpts() {
+    // valores de usuarios técnicos: se enmascaran junto con los hosts
+    const sensitive = state.flows.flatMap(f => f.params).filter(p => /(^|_)(user(name)?|usuario|login)$/i.test(p.key) && p.value).map(p => p.value);
+    return { ...state.opts, valueMappings: state.valueMappings, sensitive };
+  }
+  function currentBlocks() {
+    if (state.selected === 'pkg') return IFD.docgen.packageBlocks(state.flows, state.pkg, state.ann, docOpts());
+    const f = state.flows.find(x => x.id === state.selected);
+    return f ? IFD.docgen.flowBlocks(f, flowAnn(f.id), docOpts(), 1) : [];
+  }
+  function currentTitle() {
+    if (state.selected === 'pkg') return 'Paquete ' + (state.ann.package.name || (state.pkg && state.pkg.name) || 'de integración');
+    const f = state.flows.find(x => x.id === state.selected);
+    return f ? f.name : 'Documentación';
+  }
+  function fileBase() {
+    return currentTitle().replace(/[^\wáéíóúñÁÉÍÓÚÑ-]+/g, '_').replace(/_+/g, '_').slice(0, 80) + '_v' + new Date().toISOString().slice(0, 10);
+  }
+
+  function download(name, content, type) {
+    const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function svgToPng(svg) {
+    return new Promise(resolve => {
+      const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1];
+      const [, , w, h] = vb ? vb.split(/\s+/).map(Number) : [0, 0, 800, 400];
+      const scale = 2;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        try { resolve({ data: c.toDataURL('image/png'), w, h }); } catch (e) { resolve(null); }
+      };
+      img.onerror = () => resolve(null);
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(/width="100%"[^>]*?style="[^"]*"/, `width="${w}" height="${h}"`));
+    });
+  }
+
+  /** Word: .docx real con los diagramas incrustados como PNG. */
+  async function exportWord(blocks, title) {
+    const pngs = new Map();
+    for (const b of blocks.filter(x => x.t === 'svg')) {
+      if (pngs.has(b.svg)) continue;
+      const p = await svgToPng(b.svg);
+      if (p) pngs.set(b.svg, { bytes: Uint8Array.from(atob(p.data.split(',')[1]), c => c.charCodeAt(0)), w: p.w, h: p.h });
+    }
+    const blob = IFD.docx.build(blocks, title, docOpts(), pngs);
+    download(fileBase() + '.docx', blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  }
+
+  async function doExport(kind) {
+    const blocks = currentBlocks();
+    if (!blocks.length) return;
+    const title = 'Documentación · ' + currentTitle();
+    if (kind === 'html') download(fileBase() + '.html', IFD.docgen.toHtml(blocks, title, docOpts()), 'text/html;charset=utf-8');
+    if (kind === 'md') download(fileBase() + '.md', IFD.docgen.toMarkdown(blocks, title, docOpts()), 'text/markdown;charset=utf-8');
+    if (kind === 'word') await exportWord(blocks, title);
+    if (kind === 'print') {
+      state.tab = 'preview';
+      renderMain();
+      const fr = $('#preview');
+      const go = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { toast('No se pudo abrir la impresión: exporta a HTML y usa Imprimir del navegador', true); } };
+      if (fr.contentDocument && fr.contentDocument.readyState === 'complete' && fr.contentDocument.body && fr.contentDocument.body.childElementCount) go();
+      else fr.addEventListener('load', go, { once: true });
+    }
+    if (state.opts.maskHosts === false && kind !== 'print') {
+      const hasHosts = blocks.some(b => /https?:\/\/(?!www\.w3\.org)/.test(JSON.stringify(b.t === 'svg' ? '' : b)));
+      if (hasHosts) toast('Exportado. Contiene URLs internas: activa «Enmascarar hosts» si lo vas a compartir fuera del equipo.');
+    }
+  }
+
+  // ---------------- render ----------------
+  function sevDots(findings) {
+    const c = findings.reduce((m, f) => ((m[f.severity] = (m[f.severity] || 0) + 1), m), {});
+    return '<span class="dots">' + ['alta', 'media', 'baja'].filter(k => c[k]).map(k => `<span class="dot ${k}" title="${c[k]} hallazgo(s) de severidad ${k}">${c[k]}</span>`).join('') + '</span>';
+  }
+
+  function renderNav() {
+    const nav = $('#nav');
+    if (!state.flows.length) { nav.innerHTML = ''; return; }
+    let h = '';
+    const pName = state.ann.package.name || (state.pkg && state.pkg.name) || 'Paquete (todos los iFlows)';
+    h += '<div class="group">Paquete</div>';
+    h += `<div class="item${state.selected === 'pkg' ? ' sel' : ''}" data-sel="pkg"><span class="pkgicon">P</span><div class="nm"><div>${esc(pName)}</div><div>${state.flows.length} iFlow(s) · documento conjunto</div></div></div>`;
+    h += '<div class="group">iFlows</div>';
+    for (const f of state.flows) {
+      h += `<div class="item${state.selected === f.id ? ' sel' : ''}" data-sel="${esc(f.id)}"><span class="flowicon">iF</span>` +
+        `<div class="nm"><div title="${esc(f.name)}">${esc(f.name)}</div><div>v${esc(f.version)}${sevDots(f.analysis.findings)}</div></div>` +
+        `<button class="x" data-remove="${esc(f.id)}" title="Quitar de la sesión">×</button></div>`;
+    }
+    if (state.collections.length || state.valueMappings.length) {
+      h += '<div class="group">Otros artefactos</div>';
+      state.collections.forEach(c => { h += `<div class="other">Script Collection · ${esc(c.name)}</div>`; });
+      state.valueMappings.forEach(v => { h += `<div class="other">Value Mapping · ${esc(v.name)} (${v.groups.length} valores)</div>`; });
+    }
+    if (state.errors.length) h += `<div class="other" style="color:var(--alta)">${state.errors.length} artefacto(s) no se pudieron leer</div>`;
+    nav.innerHTML = h;
+  }
+
+  function emptyView() {
+    return `<div class="empty">
+      <h1>Documenta un iFlow en minutos</h1>
+      <p class="lead">Carga el export de un iFlow o de un paquete completo. La herramienta extrae los pasos, los mapeos, los scripts y la configuración, y tú completas el contexto de negocio.</p>
+      <div class="howto"><strong>Cómo exportar desde Integration Suite</strong><ol>
+        <li><b>Un iFlow:</b> Design → paquete → iFlow → <i>Actions → Download</i>.</li>
+        <li><b>Un paquete completo:</b> Design → paquete → <i>Export</i>. Incluye también Script Collections y Value Mappings, que se documentan con los iFlows.</li>
+        <li>Arrastra uno o varios .zip al recuadro de la izquierda.</li></ol></div>
+      <div class="cards">
+        <div class="card"><h3>Automático</h3><ul><li>Pasos en orden, con rutas y condiciones</li><li>Mapeos traducidos a reglas legibles</li><li>Qué hace cada Groovy</li><li>Diagrama del flujo</li><li>Parámetros y dependencias</li></ul></div>
+        <div class="card"><h3>Lo completas tú</h3><ul><li>Qué hace y por qué existe</li><li>Notas funcionales por paso, mapeo o script</li><li>Errores y reprocesos</li><li>Soporte e historial</li></ul></div>
+        <div class="card"><h3>Seguridad</h3><ul><li>Todo se procesa en tu navegador: sin servidor, sin IA externa y sin conexión a Internet</li><li>Las contraseñas nunca aparecen en el documento</li><li>Opción de enmascarar hosts y URLs</li><li>Avisa de credenciales en texto plano</li></ul></div>
+      </div></div>`;
+  }
+
+  function toolbar() {
+    const o = state.opts;
+    const chk = (k, label, title) => `<label class="chk" title="${esc(title)}"><input type="checkbox" data-opt="${k}"${o[k] ? ' checked' : ''}>${label}</label>`;
+    return `<div class="toolbar">
+      <span class="lbl">Exportar:</span>
+      <button data-export="word" title="Documento de Word con diagramas">Word</button>
+      <button data-export="html" class="ghost" title="Página HTML autocontenida">HTML</button>
+      <button data-export="print" class="ghost" title="Imprimir o guardar como PDF">PDF</button>
+      <button data-export="md" class="ghost" title="Markdown para Git, Confluence o wikis">Markdown</button>
+      <span class="sep"></span>
+      ${chk('maskHosts', 'Enmascarar hosts', 'Sustituye hosts, IPs y correos por marcadores. Recomendado si el documento sale del equipo.')}
+      ${chk('code', 'Código fuente', 'Incluye el código de Groovy y XSLT')}
+      ${chk('allRules', 'Todas las reglas', 'Incluye también las asignaciones directas 1:1 de los mapeos')}
+      ${chk('technical', 'Detalle técnico', 'Incluye la configuración completa de adaptadores y pasos')}
+      ${chk('unusedDetail', 'Recursos no usados', 'Detalla también los mapeos que no se usan en el flujo')}
+      <select data-opt="classification" title="Clasificación del documento">
+        ${['Uso interno', 'Confidencial', 'Restringido', 'Público'].map(c => `<option${o.classification === c ? ' selected' : ''}>${c}</option>`).join('')}
+      </select>
+    </div>`;
+  }
+
+  function tabs(findCount) {
+    const t = (id, label, extra) => `<button data-tab="${id}" class="${state.tab === id ? 'on' : ''}">${label}${extra || ''}</button>`;
+    return `<div class="tabs">${t('form', 'Documentar')}${t('preview', 'Vista previa')}${t('findings', 'Hallazgos', `<span class="count">${findCount}</span>`)}</div>`;
+  }
+
+  function field(key, label, value, opts) {
+    const o = opts || {};
+    const attrs = `data-ann="${esc(key)}"${o.scope ? ` data-scope="${o.scope}"` : ''} placeholder="${esc(o.ph || '')}"`;
+    return `<div class="field${o.full ? ' full' : ''}"><label>${esc(label)}${o.req ? '<span class="req">recomendado</span>' : ''}</label>` +
+      (o.input ? `<input ${attrs} value="${esc(value || '')}">` : `<textarea ${attrs} rows="${o.rows || 3}">${esc(value || '')}</textarea>`) + '</div>';
+  }
+
+  function inlineMd(t) { return esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+
+  function flowForm(f) {
+    const ann = flowAnn(f.id);
+    const auto = IFD.docgen.autoSummary(f).join(' ');
+    let h = `<div class="section"><h2>Contexto funcional</h2><p class="hint">Lo que no está en el iFlow: el propósito y el contexto de negocio. Se guarda solo en este navegador.</p><div class="grid2">
+      <div class="field full"><label>Qué hace<span class="req">recomendado</span></label>
+        <textarea data-ann="purpose" rows="3" placeholder="Describe el flujo en lenguaje de negocio">${esc(ann.purpose || '')}</textarea>
+        <div class="auto"><b>Resumen automático:</b> ${inlineMd(auto)}<br><button class="ghost use" data-useauto>Usar como punto de partida</button></div></div>
+      ${field('why', 'Por qué existe (contexto de negocio)', ann.why, { full: true, req: true, ph: 'Proceso de negocio, normativa, sistema que sustituye, qué pasa si falla...' })}
+      ${field('owner', 'Responsable funcional / técnico', ann.owner, { input: true, ph: 'Nombre o equipo' })}
+      ${field('trigger', 'Disparador y frecuencia', ann.trigger, { input: true, ph: 'Ej.: en línea, cada factura emitida' })}
+      ${field('volume', 'Volumen esperado', ann.volume, { input: true, ph: 'Ej.: 500 mensajes/día' })}
+      ${field('support', 'Contactos y soporte', ann.support, { input: true, ph: 'Equipo, buzón, grupo de tickets' })}
+      ${field('errorHandling', 'Errores y reprocesos', ann.errorHandling, { full: true, ph: '¿Qué hacer si falla? ¿Se puede reenviar? ¿Quién avisa al negocio?' })}
+      ${field('history', 'Historial de cambios', ann.history, { full: true, ph: 'v1.0.5 · 12/2026 · descripción del cambio' })}
+    </div></div>`;
+
+    h += `<div class="section"><h2>Pasos del flujo</h2><p class="hint">Descripción generada automáticamente. Añade una nota funcional donde aporte contexto (el porqué de una regla, una excepción de negocio...).</p><div class="steps">`;
+    const procs = [];
+    f.processes.forEach(p => { procs.push(p); p.subProcesses.forEach(s => procs.push(s)); });
+    for (const p of procs) {
+      const label = p.kind === 'exception' ? 'Tratamiento de errores' : p.kind === 'main' ? 'Proceso principal' : p.kind === 'local' ? 'Proceso local' : 'Subproceso';
+      h += `<div class="proc">${esc(label)}: ${esc(p.name)}</div>`;
+      for (const s of p.steps) {
+        if (['start', 'end'].includes(s.kind) && !(s.adapters || []).length) continue;
+        h += `<div class="step"><div class="n">${s.index}</div><div><span class="sname">${esc(s.name || '(sin nombre)')}</span><span class="kind">${esc(s.desc.label)}</span><div class="sum">${inlineMd(s.desc.summary)}</div></div>` +
+          `<textarea data-ann="${esc(s.id)}" data-scope="stepNotes" placeholder="Nota funcional (opcional)">${esc((ann.stepNotes || {})[s.id] || '')}</textarea></div>`;
+      }
+    }
+    h += '</div></div>';
+
+    const res = f.analysis;
+    const items = [
+      ...Object.values(res.mappings).map(m => ({ scope: 'mappingNotes', key: m.file, name: m.name, kind: 'Message Mapping', sum: (m.source || '?') + ' → ' + (m.target || '?') + ' · ' + m.stats.total + ' reglas (' + m.stats.conditional + ' condicionales, ' + m.stats.valueMapping + ' value mapping)' })),
+      ...Object.values(res.xslts).map(x => ({ scope: 'mappingNotes', key: x.file, name: x.name, kind: 'XSLT', sum: x.comments[0] || x.templates.length + ' plantillas' })),
+      ...Object.values(res.scripts).map(g => ({ scope: 'scriptNotes', key: g.name, name: g.name, kind: 'Groovy' + (g.collection ? ' · ' + g.collection : ''), sum: g.summary.join(' ') }))
+    ];
+    if (items.length) {
+      h += `<div class="section"><h2>Mapeos y scripts</h2><p class="hint">Explica el porqué de la lógica: la herramienta describe el qué, pero no la intención de negocio.</p><div class="steps">`;
+      for (const it of items) {
+        h += `<div class="step"><div class="n">${it.kind[0]}</div><div><span class="sname">${esc(it.name)}</span><span class="kind">${esc(it.kind)}</span><div class="sum">${inlineMd(it.sum)}</div></div>` +
+          `<textarea data-ann="${esc(it.key)}" data-scope="${it.scope}" placeholder="Explicación funcional (opcional)">${esc((ann[it.scope] || {})[it.key] || '')}</textarea></div>`;
+      }
+      h += '</div></div>';
+    }
+    return h;
+  }
+
+  function pkgForm() {
+    const a = state.ann.package;
+    let h = `<div class="section"><h2>Datos del paquete</h2><p class="hint">Se usan en la portada del documento conjunto.</p><div class="grid2">
+      ${field('name', 'Nombre del paquete', a.name || (state.pkg && state.pkg.name) || '', { input: true, scope: 'package' })}
+      ${field('owner', 'Responsable', a.owner, { input: true, scope: 'package' })}
+      ${field('description', 'Objetivo del paquete', a.description || (state.pkg && state.pkg.description) || '', { full: true, req: true, scope: 'package', ph: 'Qué proceso de negocio cubre el conjunto de iFlows' })}
+      ${field('notes', 'Notas generales', a.notes, { full: true, scope: 'package' })}
+    </div></div>`;
+    h += `<div class="section"><h2>iFlows incluidos</h2><p class="hint">Pulsa uno para documentarlo. El documento del paquete incluye todos, en este orden.</p><table class="list"><thead><tr><th>iFlow</th><th>Versión</th><th>Origen → destino</th><th>Contexto</th><th>Hallazgos</th></tr></thead><tbody>`;
+    for (const f of state.flows) {
+      const fa = flowAnn(f.id);
+      const done = ['purpose', 'why'].filter(k => fa[k] && fa[k].trim()).length;
+      h += `<tr class="click" data-sel="${esc(f.id)}"><td><b>${esc(f.name)}</b></td><td>${esc(f.version)}</td>` +
+        `<td>${esc(f.analysis.senders.map(x => x.system).join(', ') || '—')} → ${esc(f.analysis.receivers.map(x => x.system).join(', ') || '—')}</td>` +
+        `<td>${done === 2 ? '✔ completo' : done ? 'parcial' : '<span style="color:var(--media)">pendiente</span>'}</td><td>${sevDots(f.analysis.findings) || '—'}</td></tr>`;
+    }
+    h += '</tbody></table></div>';
+    return h;
+  }
+
+  function findingsView(list) {
+    if (!list.length) return '<div class="section">No se han detectado incidencias automáticas.</div>';
+    return '<div class="section"><p class="hint">Revisión automática de seguridad, robustez y limpieza. Aparece también en el documento.</p>' + list.map(f =>
+      `<div class="finding sev-${f.severity}"><span class="badge">${esc(f.severity.toUpperCase())}</span><span class="cat">${esc(f.category)}</span> ${inlineMd(f.text)}` +
+      `${f.where || f.flow ? ` <span class="where">(${esc([f.flow, f.where].filter(Boolean).join(' · '))})</span>` : ''}</div>`).join('') + '</div>';
+  }
+
+  function renderMain() {
+    const main = $('#main');
+    if (!state.flows.length) { main.innerHTML = emptyView(); return; }
+    const isPkg = state.selected === 'pkg';
+    const f = state.flows.find(x => x.id === state.selected);
+    const findings = isPkg ? state.flows.flatMap(x => x.analysis.findings.map(y => ({ ...y, flow: x.name }))) : f.analysis.findings;
+    const head = isPkg
+      ? `<div class="head"><div><h1>${esc(state.ann.package.name || (state.pkg && state.pkg.name) || 'Paquete de integración')}</h1><div class="meta">Documento conjunto de ${state.flows.length} iFlow(s)</div></div></div>`
+      : `<div class="head"><div><h1>${esc(f.name)}</h1><div class="meta"><code>${esc(f.id)}</code> · versión ${esc(f.version)}${f.modified ? ' · modificado ' + esc(f.modified.toLocaleDateString('es-ES')) : ''}</div></div></div>`;
+    let body = '';
+    if (state.tab === 'form') body = isPkg ? pkgForm() : flowForm(f);
+    else if (state.tab === 'findings') body = findingsView(findings);
+    else body = '<iframe id="preview" class="preview" sandbox="allow-same-origin allow-modals" title="Vista previa del documento"></iframe>';
+    main.innerHTML = head + toolbar() + tabs(findings.length) + body;
+    if (state.tab === 'preview') refreshPreview();
+  }
+
+  function refreshPreview() {
+    const fr = $('#preview');
+    if (!fr) return;
+    const top = fr.contentWindow && fr.contentDocument && fr.contentDocument.scrollingElement ? fr.contentDocument.scrollingElement.scrollTop : 0;
+    fr.srcdoc = IFD.docgen.toHtml(currentBlocks(), 'Vista previa', docOpts());
+    fr.addEventListener('load', () => { if (fr.contentDocument && fr.contentDocument.scrollingElement) fr.contentDocument.scrollingElement.scrollTop = top; }, { once: true });
+  }
+
+  function render() { renderNav(); renderMain(); }
+
+  // ---------------- eventos ----------------
+  function bind() {
+    const drop = $('#drop');
+    $('#inpFiles').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
+    ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) drop.classList.remove('over'); }));
+    document.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+
+    $('#nav').addEventListener('click', e => {
+      const rm = e.target.closest('[data-remove]');
+      if (rm) {
+        state.flows = state.flows.filter(f => f.id !== rm.dataset.remove);
+        if (state.selected === rm.dataset.remove) state.selected = state.flows.length > 1 ? 'pkg' : (state.flows[0] || {}).id || null;
+        return render();
+      }
+      const it = e.target.closest('[data-sel]');
+      if (it) { state.selected = it.dataset.sel; render(); $('#main').scrollTop = 0; }
+    });
+
+    const main = $('#main');
+    main.addEventListener('click', e => {
+      const t = e.target.closest('[data-tab],[data-export],[data-sel],[data-useauto]');
+      if (!t) return;
+      if (t.dataset.tab) { state.tab = t.dataset.tab; renderMain(); }
+      else if (t.dataset.export) doExport(t.dataset.export);
+      else if (t.dataset.sel) { state.selected = t.dataset.sel; render(); main.scrollTop = 0; }
+      else if (t.hasAttribute('data-useauto')) {
+        const f = state.flows.find(x => x.id === state.selected);
+        const ta = main.querySelector('[data-ann="purpose"]');
+        const txt = IFD.docgen.autoSummary(f).join(' ').replace(/\*\*|`/g, '');
+        ta.value = ta.value.trim() ? ta.value + '\n' + txt : txt;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+    main.addEventListener('input', e => {
+      const el = e.target;
+      if (el.dataset.ann !== undefined) {
+        if (el.dataset.scope === 'package') state.ann.package[el.dataset.ann] = el.value;
+        else {
+          const ann = flowAnn(state.selected);
+          if (el.dataset.scope) (ann[el.dataset.scope] = ann[el.dataset.scope] || {})[el.dataset.ann] = el.value;
+          else ann[el.dataset.ann] = el.value;
+        }
+        saveNotes();
+        if (el.dataset.scope === 'package' && el.dataset.ann === 'name') renderNav();
+      }
+    });
+    main.addEventListener('change', e => {
+      const el = e.target;
+      if (el.dataset.opt) {
+        state.opts[el.dataset.opt] = el.type === 'checkbox' ? el.checked : el.value;
+        if (state.tab === 'preview') refreshPreview();
+      }
+    });
+
+    $('#btnSaveNotes').addEventListener('click', () => {
+      download('iflowdoc_notas_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(state.ann, null, 2), 'application/json');
+      toast('Notas guardadas. El fichero solo contiene tus textos, no el contenido de los iFlows.');
+    });
+    $('#inpNotes').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const n = JSON.parse(await file.text());
+        if (!n || typeof n.flows !== 'object') throw new Error('Formato no reconocido');
+        state.ann.package = { ...state.ann.package, ...(n.package || {}) };
+        Object.entries(n.flows).forEach(([k, v]) => { state.ann.flows[k] = { ...flowAnn(k), ...v }; });
+        saveNotes();
+        render();
+        toast('Notas cargadas');
+      } catch (err) { toast('No se pudieron cargar las notas: ' + err.message, true); }
+    });
+    $('#btnClear').addEventListener('click', () => {
+      if (!confirm('¿Quitar los iFlows cargados y borrar todas las notas guardadas en este navegador? Descarga antes las notas si las quieres conservar.')) return;
+      localStorage.removeItem(STORE);
+      Object.assign(state, { flows: [], collections: [], valueMappings: [], pkg: null, errors: [], selected: null, tab: 'form', ann: { package: {}, flows: {} } });
+      render();
+      toast('Todo borrado');
+    });
+  }
+
+  if (!('DecompressionStream' in window)) {
+    document.addEventListener('DOMContentLoaded', () => toast('Este navegador es demasiado antiguo. Usa Chrome, Edge, Firefox o Safari actualizados.', true));
+  }
+  bind();
+  render();
+  IFD.app = { state, handleFiles, currentBlocks };
+})(window.IFD = window.IFD || {});
+
+</script>
+</body>
+</html>

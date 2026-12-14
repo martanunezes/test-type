@@ -1,0 +1,7 @@
+# Nunca subir exports reales de iFlows ni documentación generada con datos de clientes
+*.zip
+*.iflw
+*.mmap
+*.docx
+*.doc
+iflowdoc_notas_*.json

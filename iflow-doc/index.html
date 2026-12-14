@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sin red: el navegador bloquea cualquier conexión saliente (connect-src 'none'). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' about:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>iFlow Doc · Documentación de SAP Integration Suite</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="shell">
+    <div class="brand">
+      <span class="logo">iF</span>
+      <div>
+        <div class="title">iFlow Doc</div>
+        <div class="subtitle">Documentación de iFlows y paquetes de SAP Integration Suite</div>
+      </div>
+    </div>
+    <div class="secure" title="La página no puede conectarse a Internet: la política de seguridad del navegador bloquea cualquier conexión saliente. Los ficheros se leen en memoria y no se suben a ningún servidor.">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>
+      Procesamiento 100 % local · sin conexión
+    </div>
+    <div class="actions">
+      <button id="btnSaveNotes" class="ghost" title="Descarga solo tus notas (sin el contenido de los iFlows) para versionarlas o compartirlas">Guardar notas</button>
+      <label class="ghost button" title="Carga un fichero de notas guardado antes">Cargar notas<input id="inpNotes" type="file" accept=".json" hidden></label>
+      <button id="btnClear" class="ghost danger" title="Quita los iFlows cargados y borra las notas guardadas en este navegador">Borrar todo</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <label id="drop" class="drop">
+        <input id="inpFiles" type="file" accept=".zip" multiple hidden>
+        <strong>Arrastra aquí los .zip</strong>
+        <span>iFlows o paquetes exportados de Integration Suite. Puedes soltar varios a la vez.</span>
+      </label>
+      <nav id="nav"></nav>
+    </aside>
+
+    <main id="main"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/zip.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/analysis.js"></script>
+  <script src="js/diagram.js"></script>
+  <script src="js/docgen.js"></script>
+  <script src="js/docx.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

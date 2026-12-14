@@ -64,10 +64,10 @@
   }
 
   // ---------------- resumen automático ----------------
-  function autoSummary(art) {
+  function autoSummary(art, o) {
     const a = art.analysis;
     const s = [];
-    const ep = x => adapterEndpoint(x, art).replace(/^\{\{[^}]+\}\} = /, '');
+    const ep = x => (o && o.endpoints === false) ? '' : adapterEndpoint(x, art).replace(/^\{\{[^}]+\}\} = /, '');
     const sysList = arr => arr.map(x => '**' + (x.system || '?') + '** (' + x.type + (ep(x) ? ', `' + ep(x) + '`' : '') + ')').join(', ');
     const timer = Object.values(art.allSteps).some(x => x.kind === 'timer');
     if (a.senders.length) s.push('El iFlow recibe mensajes de ' + sysList(a.senders) + '.');
@@ -118,6 +118,9 @@
       ['Versión', art.version],
       ['Última modificación', art.modified ? art.modified.toLocaleString('es-ES') : ''],
       ['Responsable', ann.owner || PENDING],
+      ['Módulo responsable', ann.module || PENDING],
+      ['Afectación GxP', ann.gxp || PENDING],
+      ['Volumetría estimada', ann.volume || PENDING],
       ['Descripción en CPI', art.description]
     ]));
 
@@ -127,7 +130,7 @@
     out.push(B.p('**Resumen generado a partir del iFlow:** ' + autoSummary(art).join(' ')));
     out.push(B.h(h + 1, '2. Por qué existe (contexto de negocio)'));
     out.push(manual(ann.why));
-    if (ann.trigger || ann.volume) out.push(B.kv([['Disparador / frecuencia', ann.trigger], ['Volumen esperado', ann.volume]]));
+    if (ann.trigger) out.push(B.kv([['Disparador / frecuencia', ann.trigger]]));
 
     // 3. Sistemas
     out.push(B.h(h + 1, '3. Sistemas y conectividad'));
@@ -263,6 +266,7 @@
       ['Custom Header Properties', Array.from(new Set(Object.values(a.scripts).flatMap(g => g.customHeaders))).join(', ')],
       ['Adjuntos en el log', Array.from(new Set(Object.values(a.scripts).flatMap(g => g.attachments))).join(', ')]
     ]));
+    out.push(B.kv([['Aviso de errores a', ann.errorNotify || PENDING]]));
     out.push(B.p('**Reprocesos y actuación ante errores:**'));
     out.push(manual(ann.errorHandling));
 
@@ -276,14 +280,21 @@
       ['Data Stores', a.dataStores.join(', ')]
     ]));
 
-    // 11. Hallazgos
-    out.push(B.h(h + 1, '11. Hallazgos y recomendaciones'));
+    // 11. Guía de buenas prácticas
+    out.push(B.h(h + 1, '11. Cumplimiento de la guía de buenas prácticas'));
+    const checks = IFD.guidelines.flowChecks(art, ann);
+    const sc = IFD.guidelines.score(checks);
+    out.push(B.p('**' + sc.ok + '** criterios cumplidos, **' + sc.ko + '** no cumplidos, **' + sc.warn + '** a revisar y **' + sc.pending + '** pendientes de información. Si un criterio no debe aplicar, consultar con el SME.'));
+    out.push(B.table(['Criterio', 'Estado', 'Detalle', 'Guía'], checks.map(c => [c.criterio, IFD.guidelines.ICON[c.estado] + ' ' + IFD.guidelines.LABEL[c.estado], c.detalle, '§' + c.ref])));
+
+    // 12. Hallazgos
+    out.push(B.h(h + 1, '12. Hallazgos y recomendaciones'));
     if (a.findings.length) a.findings.forEach(f => out.push(B.finding(f)));
     else out.push(B.p('No se han detectado incidencias automáticas.'));
 
-    // 12. Soporte
-    out.push(B.h(h + 1, '12. Soporte e historial'));
-    out.push(B.kv([['Contactos / soporte', ann.support || PENDING]]));
+    // 13. Soporte
+    out.push(B.h(h + 1, '13. Soporte, pruebas e historial'));
+    out.push(B.kv([['Contactos / soporte', ann.support || PENDING], ['Cómo probarlo', ann.test || PENDING], ['Aprobación (JIRA)', ann.approval || PENDING]]));
     out.push(B.p('**Historial de cambios:**'));
     out.push(manual(ann.history));
     return out;
@@ -303,6 +314,8 @@
       ['Responsable', pAnn.owner || PENDING],
       ['Generado', new Date().toLocaleString('es-ES')]
     ]));
+    const pc = IFD.guidelines.packageCheck(name);
+    if (pc.estado !== 'ok') out.push(B.finding({ severity: pc.estado === 'ko' ? 'media' : 'info', category: 'Buenas prácticas', text: pc.criterio + ': ' + pc.detalle, where: '' }));
     out.push(B.h(2, 'Objetivo del paquete'));
     out.push(manual(pAnn.description || (pkg && pkg.description)));
 
@@ -337,6 +350,15 @@
     out.push(B.h(2, 'Dependencias'));
     if (deps.length) out.push(B.table(['Tipo', 'Elemento', 'Usado por', 'Compartido'], deps));
     else out.push(B.p('Sin dependencias externas detectadas.'));
+
+    out.push(B.h(2, 'Cumplimiento de la guía de buenas prácticas'));
+    const G = IFD.guidelines;
+    const perFlow = flows.map(f => G.flowChecks(f, (ann.flows || {})[f.id] || {}));
+    if (perFlow.length) {
+      const crit = perFlow[0].map(c => c.criterio);
+      out.push(B.table(['Criterio', ...flows.map(f => f.name)], crit.map((c, i) => [c, ...perFlow.map(ch => G.ICON[ch[i].estado] + ' ' + G.LABEL[ch[i].estado])])));
+      out.push(B.p('_' + pc.criterio + ': ' + G.LABEL[pc.estado].toLowerCase() + '. El detalle de cada criterio está en la sección de cada iFlow._'));
+    }
 
     out.push(B.h(2, 'Hallazgos del paquete'));
     const all = flows.flatMap(f => f.analysis.findings.map(x => ({ ...x, flow: f.name })));
@@ -440,7 +462,7 @@
   function coverHtml(opts, mask) {
     const masked = mask.map && mask.map.size ? ' · URLs y hosts enmascarados' : '';
     return `<div class="cover"><span class="classif">${esc(opts.classification || 'Uso interno')}</span>` +
-      `Documento generado el ${esc(new Date().toLocaleString('es-ES'))} con iFlow Doc (procesamiento local)${masked}.` +
+      `Documento técnico-funcional generado el ${esc(new Date().toLocaleString('es-ES'))} con iFlow Doc (procesamiento local)${masked}.` +
       ` Las secciones marcadas como <span class="pending">pendiente</span> deben completarse manualmente.</div>`;
   }
 

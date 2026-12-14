@@ -127,3 +127,15 @@ table.list tr.click { cursor: pointer; } table.list tr.click:hover td { backgrou
   .grid2 { grid-template-columns: 1fr; } .step { grid-template-columns: 34px 1fr; } .step textarea { grid-column: 2; }
   .secure { display: none; }
 }
+
+.field select { font: inherit; border: 1px solid #c3ccd8; border-radius: 6px; padding: 7px 9px; background: #fff; }
+.fhint { color: var(--muted); font-size: 11.5px; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.st-ok { background: #e3f4ea; color: var(--ok); } .st-ko { background: #fdeeee; color: var(--alta); }
+.st-warn { background: #fef3e6; color: #b35c00; } .st-pending { background: #f1f3f6; color: var(--muted); } .st-info { background: #eaf1fd; color: var(--baja); }
+table.ck td.ckc { font-weight: 600; width: 230px; } table.ck td.ref { color: var(--muted); font-size: 11.5px; width: 40px; }
+h3.ckflow { font-size: 14px; margin: 16px 0 4px; }
+.toolbar .tpl { font-size: 12px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.toolbar .tpl .link { color: var(--blue); text-decoration: underline; }
+.toolbar .tpl .x { border: 0; background: none; color: var(--muted); padding: 0 4px; font-size: 15px; }
+.toolbar .tpl .x:hover { color: var(--alta); background: none; }

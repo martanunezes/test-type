@@ -10,6 +10,7 @@
   const state = {
     flows: [], collections: [], valueMappings: [], pkg: null, errors: [],
     selected: null, tab: 'form',
+    template: null, // { name, bytes } plantilla PowerPoint del usuario
     opts: { maskHosts: false, code: true, allRules: false, technical: true, unusedDetail: false, classification: 'Uso interno' },
     ann: loadNotes()
   };
@@ -28,6 +29,28 @@
     saveTimer = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(state.ann)); } catch (e) { /* cuota */ } }, 300);
   }
   function flowAnn(id) { return (state.ann.flows[id] = state.ann.flows[id] || { stepNotes: {}, mappingNotes: {}, scriptNotes: {} }); }
+
+  // ---------------- plantilla PowerPoint (IndexedDB, solo en este navegador) ----------------
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('iflowdoc', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('files');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function idbSet(key, val) {
+    try {
+      const db = await idb();
+      await new Promise((res, rej) => { const t = db.transaction('files', 'readwrite'); val === undefined ? t.objectStore('files').delete(key) : t.objectStore('files').put(val, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
+    } catch (e) { /* almacenamiento no disponible (p. ej. modo privado): la plantilla vale para esta sesión */ }
+  }
+  async function idbGet(key) {
+    try {
+      const db = await idb();
+      return await new Promise((res, rej) => { const r = db.transaction('files').objectStore('files').get(key); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    } catch (e) { return null; }
+  }
 
   function toast(msg, isErr) {
     const t = $('#toast');
@@ -143,6 +166,14 @@
     if (kind === 'html') download(fileBase() + '.html', IFD.docgen.toHtml(blocks, title, docOpts()), 'text/html;charset=utf-8');
     if (kind === 'md') download(fileBase() + '.md', IFD.docgen.toMarkdown(blocks, title, docOpts()), 'text/markdown;charset=utf-8');
     if (kind === 'word') await exportWord(blocks, title);
+    if (kind === 'pptx') {
+      const flows = state.selected === 'pkg' ? state.flows : state.flows.filter(f => f.id === state.selected);
+      try {
+        const blob = await IFD.pptx.build({ flows, ann: state.ann, pkgName: state.ann.package.name || (state.pkg && state.pkg.name) || '', opts: docOpts(), template: state.template && state.template.bytes });
+        download(fileBase() + '_ficha.pptx', blob, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+        if (!state.template) toast('Ficha generada con el estilo neutro. Carga tu plantilla .pptx para aplicar el formato corporativo.');
+      } catch (err) { console.error(err); toast('No se pudo generar el PowerPoint: ' + err.message, true); }
+    }
     if (kind === 'print') {
       state.tab = 'preview';
       renderMain();
@@ -209,6 +240,8 @@
       <button data-export="html" class="ghost" title="Página HTML autocontenida">HTML</button>
       <button data-export="print" class="ghost" title="Imprimir o guardar como PDF">PDF</button>
       <button data-export="md" class="ghost" title="Markdown para Git, Confluence o wikis">Markdown</button>
+      <button data-export="pptx" class="ghost" title="Ficha de interfaz en PowerPoint (formato resumen)">PowerPoint</button>
+      <label class="tpl" title="Plantilla corporativa .pptx/.potx para las fichas. Se guarda solo en este navegador.">${state.template ? 'Plantilla: <b>' + esc(state.template.name) + '</b> <button class="x" data-tplclear title="Quitar plantilla">×</button>' : '<span class="link">Cargar plantilla PPT</span>'}<input type="file" accept=".pptx,.potx" data-tpl hidden></label>
       <span class="sep"></span>
       ${chk('maskHosts', 'Enmascarar hosts', 'Sustituye hosts, IPs y correos por marcadores. Recomendado si el documento sale del equipo.')}
       ${chk('code', 'Código fuente', 'Incluye el código de Groovy y XSLT')}
@@ -223,14 +256,18 @@
 
   function tabs(findCount) {
     const t = (id, label, extra) => `<button data-tab="${id}" class="${state.tab === id ? 'on' : ''}">${label}${extra || ''}</button>`;
-    return `<div class="tabs">${t('form', 'Documentar')}${t('preview', 'Vista previa')}${t('findings', 'Hallazgos', `<span class="count">${findCount}</span>`)}</div>`;
+    return `<div class="tabs">${t('form', 'Documentar')}${t('preview', 'Vista previa')}${t('findings', 'Revisión', `<span class="count">${findCount}</span>`)}</div>`;
   }
 
   function field(key, label, value, opts) {
     const o = opts || {};
     const attrs = `data-ann="${esc(key)}"${o.scope ? ` data-scope="${o.scope}"` : ''} placeholder="${esc(o.ph || '')}"`;
-    return `<div class="field${o.full ? ' full' : ''}"><label>${esc(label)}${o.req ? '<span class="req">recomendado</span>' : ''}</label>` +
-      (o.input ? `<input ${attrs} value="${esc(value || '')}">` : `<textarea ${attrs} rows="${o.rows || 3}">${esc(value || '')}</textarea>`) + '</div>';
+    let ctrl;
+    if (o.options) ctrl = `<select ${attrs}>` + o.options.map(([v, l]) => `<option value="${esc(v)}"${v === (value || '') ? ' selected' : ''}>${esc(l)}</option>`).join('') + '</select>';
+    else if (o.input) ctrl = `<input ${attrs} value="${esc(value || '')}"${o.list ? ` list="${o.list}"` : ''}>`;
+    else ctrl = `<textarea ${attrs} rows="${o.rows || 3}">${esc(value || '')}</textarea>`;
+    return `<div class="field${o.full ? ' full' : ''}"><label>${esc(label)}${o.req ? '<span class="req">' + (o.req === true ? 'recomendado' : o.req) + '</span>' : ''}</label>${ctrl}` +
+      (o.hint ? `<div class="fhint">${inlineMd(o.hint)}</div>` : '') + '</div>';
   }
 
   function inlineMd(t) { return esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
@@ -245,11 +282,18 @@
       ${field('why', 'Por qué existe (contexto de negocio)', ann.why, { full: true, req: true, ph: 'Proceso de negocio, normativa, sistema que sustituye, qué pasa si falla...' })}
       ${field('owner', 'Responsable funcional / técnico', ann.owner, { input: true, ph: 'Nombre o equipo' })}
       ${field('trigger', 'Disparador y frecuencia', ann.trigger, { input: true, ph: 'Ej.: en línea, cada factura emitida' })}
-      ${field('volume', 'Volumen esperado', ann.volume, { input: true, ph: 'Ej.: 500 mensajes/día' })}
       ${field('support', 'Contactos y soporte', ann.support, { input: true, ph: 'Equipo, buzón, grupo de tickets' })}
       ${field('errorHandling', 'Errores y reprocesos', ann.errorHandling, { full: true, ph: '¿Qué hacer si falla? ¿Se puede reenviar? ¿Quién avisa al negocio?' })}
       ${field('history', 'Historial de cambios', ann.history, { full: true, ph: 'v1.0.5 · 12/2026 · descripción del cambio' })}
-    </div></div>`;
+    </div></div>
+    <div class="section"><h2>Guía de buenas prácticas</h2><p class="hint">Datos que pide la guía y que no están en el iFlow. Alimentan el checklist de la pestaña «Revisión» y la ficha PowerPoint.</p><div class="grid2">
+      ${field('module', 'Módulo responsable', ann.module, { input: true, list: 'modules', req: 'guía §04', ph: 'MM, FI, PP, SD...' })}
+      ${field('gxp', 'Afectación GxP', ann.gxp, { req: 'guía §02', options: [['', '— Sin indicar —'], ['No', 'No afecta'], ...Object.entries(IFD.guidelines.GXP).map(([k, v]) => [k, k + ' · ' + v])], hint: 'En caso de duda, preguntar siempre.' })}
+      ${field('volume', 'Volumetría estimada (MPL/día)', ann.volume, { input: true, req: 'guía §04', ph: 'Ej.: 500, picos de 3.000 a fin de mes', hint: 'Si supera 1.000 MPL o tiene picos relevantes, avisar al SME.' })}
+      ${field('errorNotify', 'Aviso de errores a', ann.errorNotify, { input: true, req: 'guía §04', ph: 'Responsables del proceso e interesados' })}
+      ${field('approval', 'Aprobación de la subida (ticket JIRA)', ann.approval, { input: true, req: 'guía §05', ph: 'Ej.: INT-1234, aprobado por usuario / SME' })}
+      ${field('test', 'Cómo probarlo', ann.test, { input: true, req: 'guía §07', ph: 'Ej.: relanzar un movimiento con el report Z...' })}
+    </div><datalist id="modules">${IFD.guidelines.MODULES.map(m => `<option value="${m}">`).join('')}</datalist></div>`;
 
     h += `<div class="section"><h2>Pasos del flujo</h2><p class="hint">Descripción generada automáticamente. Añade una nota funcional donde aporte contexto (el porqué de una regla, una excepción de negocio...).</p><div class="steps">`;
     const procs = [];
@@ -302,9 +346,26 @@
     return h;
   }
 
+  function checklistView(flows) {
+    const G = IFD.guidelines;
+    const pill = st => `<span class="pill st-${st}">${G.ICON[st]} ${G.LABEL[st]}</span>`;
+    let h = '<div class="section"><h2>Guía de buenas prácticas</h2><p class="hint">Criterios obligatorios de diseño y principios generales. Si un criterio no debe aplicar, consultar con el SME.</p>';
+    if (flows.length > 1 || state.selected === 'pkg') {
+      const pName = state.ann.package.name || (state.pkg && state.pkg.name) || '';
+      const pc = G.packageCheck(pName);
+      h += `<p>${pill(pc.estado)} <b>${esc(pc.criterio)}</b> · ${inlineMd(pc.detalle)}</p>`;
+    }
+    for (const f of flows) {
+      const checks = G.flowChecks(f, flowAnn(f.id));
+      if (flows.length > 1) h += `<h3 class="ckflow">${esc(f.name)}</h3>`;
+      h += '<table class="list ck"><tbody>' + checks.map(c => `<tr><td class="ckc">${esc(c.criterio)}</td><td>${pill(c.estado)}</td><td>${inlineMd(c.detalle)}</td><td class="ref">§${esc(c.ref)}</td></tr>`).join('') + '</tbody></table>';
+    }
+    return h + '</div>';
+  }
+
   function findingsView(list) {
     if (!list.length) return '<div class="section">No se han detectado incidencias automáticas.</div>';
-    return '<div class="section"><p class="hint">Revisión automática de seguridad, robustez y limpieza. Aparece también en el documento.</p>' + list.map(f =>
+    return '<div class="section"><h2>Hallazgos técnicos</h2><p class="hint">Revisión automática de seguridad, robustez y limpieza. Aparece también en el documento.</p>' + list.map(f =>
       `<div class="finding sev-${f.severity}"><span class="badge">${esc(f.severity.toUpperCase())}</span><span class="cat">${esc(f.category)}</span> ${inlineMd(f.text)}` +
       `${f.where || f.flow ? ` <span class="where">(${esc([f.flow, f.where].filter(Boolean).join(' · '))})</span>` : ''}</div>`).join('') + '</div>';
   }
@@ -320,7 +381,7 @@
       : `<div class="head"><div><h1>${esc(f.name)}</h1><div class="meta"><code>${esc(f.id)}</code> · versión ${esc(f.version)}${f.modified ? ' · modificado ' + esc(f.modified.toLocaleDateString('es-ES')) : ''}</div></div></div>`;
     let body = '';
     if (state.tab === 'form') body = isPkg ? pkgForm() : flowForm(f);
-    else if (state.tab === 'findings') body = findingsView(findings);
+    else if (state.tab === 'findings') body = checklistView(isPkg ? state.flows : [f]) + findingsView(findings);
     else body = '<iframe id="preview" class="preview" sandbox="allow-same-origin allow-modals" title="Vista previa del documento"></iframe>';
     main.innerHTML = head + toolbar() + tabs(findings.length) + body;
     if (state.tab === 'preview') refreshPreview();
@@ -357,8 +418,9 @@
 
     const main = $('#main');
     main.addEventListener('click', e => {
-      const t = e.target.closest('[data-tab],[data-export],[data-sel],[data-useauto]');
+      const t = e.target.closest('[data-tab],[data-export],[data-sel],[data-useauto],[data-tplclear]');
       if (!t) return;
+      if (t.hasAttribute('data-tplclear')) { e.preventDefault(); state.template = null; idbSet('pptTemplate', undefined); renderMain(); return; }
       if (t.dataset.tab) { state.tab = t.dataset.tab; renderMain(); }
       else if (t.dataset.export) doExport(t.dataset.export);
       else if (t.dataset.sel) { state.selected = t.dataset.sel; render(); main.scrollTop = 0; }
@@ -383,8 +445,17 @@
         if (el.dataset.scope === 'package' && el.dataset.ann === 'name') renderNav();
       }
     });
-    main.addEventListener('change', e => {
+    main.addEventListener('change', async e => {
       const el = e.target;
+      if (el.hasAttribute('data-tpl') && el.files[0]) {
+        const file = el.files[0];
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (!IFD.zip.isZip(bytes)) return toast('La plantilla debe ser un .pptx o .potx', true);
+        state.template = { name: file.name, bytes };
+        await idbSet('pptTemplate', state.template);
+        renderMain();
+        return toast('Plantilla cargada. Se queda en este navegador; no se sube a ningún sitio.');
+      }
       if (el.dataset.opt) {
         state.opts[el.dataset.opt] = el.type === 'checkbox' ? el.checked : el.value;
         if (state.tab === 'preview') refreshPreview();
@@ -412,7 +483,8 @@
     $('#btnClear').addEventListener('click', () => {
       if (!confirm('¿Quitar los iFlows cargados y borrar todas las notas guardadas en este navegador? Descarga antes las notas si las quieres conservar.')) return;
       localStorage.removeItem(STORE);
-      Object.assign(state, { flows: [], collections: [], valueMappings: [], pkg: null, errors: [], selected: null, tab: 'form', ann: { package: {}, flows: {} } });
+      idbSet('pptTemplate', undefined);
+      Object.assign(state, { flows: [], collections: [], valueMappings: [], pkg: null, errors: [], selected: null, tab: 'form', template: null, ann: { package: {}, flows: {} } });
       render();
       toast('Todo borrado');
     });
@@ -423,5 +495,6 @@
   }
   bind();
   render();
+  idbGet('pptTemplate').then(t => { if (t && t.bytes) { state.template = t; if (state.flows.length) renderMain(); } });
   IFD.app = { state, handleFiles, currentBlocks };
 })(window.IFD = window.IFD || {});

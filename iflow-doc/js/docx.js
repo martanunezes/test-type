@@ -213,5 +213,5 @@
     return zipStore(files);
   }
 
-  IFD.docx = { build, crc32 };
+  IFD.docx = { build, crc32, zipStore };
 })(window.IFD = window.IFD || {});
